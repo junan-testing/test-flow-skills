@@ -26,8 +26,8 @@
 
 | Skill | 干什么 | 路径 |
 |---|---|---|
-| [requirement-analysis](01-需求输入与分析/requirement-analysis/SKILL.md) | 需求分析：已有结构化需求，需要拆功能点、规则、异常与依赖 | `01-需求输入与分析/requirement-analysis/` |
-| [requirement-review-test-view](01-需求输入与分析/requirement-review-test-view/SKILL.md) | 需求评审（测试视角）：需求评审前，需要从测试角度找漏洞和提问清单 | `01-需求输入与分析/requirement-review-test-view/` |
+| [requirement-analysis](01-需求输入与分析/requirement-analysis/SKILL.md) | 需求分析：需求文档已有，需要拆解成功能点、规则与分析表时使用；只评审找问题用 requirement-review-test-view | `01-需求输入与分析/requirement-analysis/` |
+| [requirement-review-test-view](01-需求输入与分析/requirement-review-test-view/SKILL.md) | 需求评审（测试视角）：需求要评审找问题（遗漏、冲突、不可测）时使用；拆解分析用 requirement-analysis | `01-需求输入与分析/requirement-review-test-view/` |
 
 ## 需求与用例 · 02-用例生成与评审
 
@@ -38,7 +38,7 @@
 | [generate-test-points](02-用例生成与评审/generate-test-points/SKILL.md) | 生成测试点：已有需求分析，需要生成测试点清单 | `02-用例生成与评审/generate-test-points/` |
 | [generate-xmind-cases](02-用例生成与评审/generate-xmind-cases/SKILL.md) | 生成 XMind 用例：需要把测试点输出成 XMind 脑图结构 | `02-用例生成与评审/generate-xmind-cases/` |
 | [generate-excel-cases](02-用例生成与评审/generate-excel-cases/SKILL.md) | 生成 Excel 用例：需要把测试点展开成可执行 Excel 用例 | `02-用例生成与评审/generate-excel-cases/` |
-| [generate-api-cases](02-用例生成与评审/generate-api-cases/SKILL.md) | 生成 API 测试用例：已有结构化接口文档，需要生成接口用例 | `02-用例生成与评审/generate-api-cases/` |
+| [generate-api-cases](02-用例生成与评审/generate-api-cases/SKILL.md) | 生成 API 测试用例：在需求/用例阶段，已有接口说明，需要生成 API 测试用例 | `02-用例生成与评审/generate-api-cases/` |
 | [playwright-doc-to-cases](02-用例生成与评审/playwright-doc-to-cases/SKILL.md) | 基于 Playwright CLI + 需求生成用例：需要结合真实页面探索和需求文档生成 UI 用例 | `02-用例生成与评审/playwright-doc-to-cases/` |
 
 ### 用例评审
@@ -55,15 +55,15 @@
 |---|---|---|
 | [read-swagger-api-doc](03-接口测试/read-swagger-api-doc/SKILL.md) | 读取 Swagger/OpenAPI 接口文档：有 Swagger/OpenAPI 文档，需要转成统一结构化接口文档 | `03-接口测试/read-swagger-api-doc/` |
 | [read-yapi-api-doc](03-接口测试/read-yapi-api-doc/SKILL.md) | 读取 YApi 接口文档：接口文档在 YApi，需要导出并结构化 | `03-接口测试/read-yapi-api-doc/` |
-| [code-to-api-doc](03-接口测试/code-to-api-doc/SKILL.md) | 读取项目代码生成接口文档：没有接口文档，需要从后端代码生成接口说明 | `03-接口测试/code-to-api-doc/` |
+| [code-to-api-doc](03-接口测试/code-to-api-doc/SKILL.md) | 读取项目代码生成接口文档：单个模块/少量接口，需要细读代码生成接口文档时使用；全仓批量扫描用 scan-source-api-doc | `03-接口测试/code-to-api-doc/` |
 | [har-to-api-doc](03-接口测试/har-to-api-doc/SKILL.md) | 基于抓包生成接口文档：只有抓包文件（HAR），需要反推接口文档 | `03-接口测试/har-to-api-doc/` |
 
 ### 生成接口用例与脚本
 
 | Skill | 干什么 | 路径 |
 |---|---|---|
-| [generate-api-cases-from-doc](03-接口测试/generate-api-cases-from-doc/SKILL.md) | 生成 API 测试用例（接口文档版）：已有结构化接口文档，需要生成接口用例 | `03-接口测试/generate-api-cases-from-doc/` |
-| [generate-jmeter-script](03-接口测试/generate-jmeter-script/SKILL.md) | 生成 JMeter 脚本：需要把接口场景转成 JMeter 脚本（功能串联或压测） | `03-接口测试/generate-jmeter-script/` |
+| [generate-api-cases-from-doc](03-接口测试/generate-api-cases-from-doc/SKILL.md) | 生成 API 测试用例（接口文档版）：在接口测试阶段，已有结构化接口文档，需要按接口逐个生成用例 | `03-接口测试/generate-api-cases-from-doc/` |
+| [generate-jmeter-script](03-接口测试/generate-jmeter-script/SKILL.md) | 生成 JMeter 脚本：接口功能串联需要 JMeter 脚本（单线程/小并发验证流程）时使用；正式压测用 perf-jmeter-script | `03-接口测试/generate-jmeter-script/` |
 | [generate-postman-collection](03-接口测试/generate-postman-collection/SKILL.md) | 生成 Postman 接口用例：需要把接口用例输出成 Postman Collection  | `03-接口测试/generate-postman-collection/` |
 
 ## 接口自动化 · 04-接口自动化
@@ -72,7 +72,7 @@
 
 | Skill | 干什么 | 路径 |
 |---|---|---|
-| [scan-source-api-doc](04-接口自动化/scan-source-api-doc/SKILL.md) | 源码扫描自动生成接口文档：需要批量扫描源码自动产出接口清单与文档 | `04-接口自动化/scan-source-api-doc/` |
+| [scan-source-api-doc](04-接口自动化/scan-source-api-doc/SKILL.md) | 源码扫描自动生成接口文档：全仓批量扫描源码生成接口文档并与旧文档 diff 时使用；单模块细读用 code-to-api-doc | `04-接口自动化/scan-source-api-doc/` |
 | [api-graph-build](04-接口自动化/api-graph-build/SKILL.md) | 接口依赖知识图谱生成：需要理清接口之间的调用与数据依赖关系 | `04-接口自动化/api-graph-build/` |
 
 ### 计划、生成、执行与诊断
@@ -92,7 +92,7 @@
 |---|---|---|
 | [playwright-test-cli](05-UI自动化-Web/playwright-test-cli/SKILL.md) | Playwright Test + CLI 方案：Web UI 自动化选 Playwright Test 框架 | `05-UI自动化-Web/playwright-test-cli/` |
 | [playwright-codegen-to-script](05-UI自动化-Web/playwright-codegen-to-script/SKILL.md) | Playwright codegen 方案：需要录制操作再整理成可维护脚本 | `05-UI自动化-Web/playwright-codegen-to-script/` |
-| [java-playwright-midscene](05-UI自动化-Web/java-playwright-midscene/SKILL.md) | Java Playwright CLI + Midscene 方案：团队是 Java 栈，需要 Playwright Java 结合 Midscene  | `05-UI自动化-Web/java-playwright-midscene/` |
+| [java-playwright-midscene](05-UI自动化-Web/java-playwright-midscene/SKILL.md) | Java Playwright CLI + Midscene 方案：团队是 Java 栈、Web 自动化想用 Playwright+Midscene 时使用；先验证 Java 侧调用链 | `05-UI自动化-Web/java-playwright-midscene/` |
 | [playwright-cli-midscene-scheme](05-UI自动化-Web/playwright-cli-midscene-scheme/SKILL.md) | Playwright CLI + Midscene 方案：Web UI 自动化选 Playwright CLI 操作 + Midscene 视觉判断组合 | `05-UI自动化-Web/playwright-cli-midscene-scheme/` |
 | [playwright-cli-skills-scheme](05-UI自动化-Web/playwright-cli-skills-scheme/SKILL.md) | Playwright CLI + Skills 流水线方案：Web UI 自动化选 Playwright CLI 配合子 Skill 流水线 | `05-UI自动化-Web/playwright-cli-skills-scheme/` |
 | [browser-use-skills-scheme](05-UI自动化-Web/browser-use-skills-scheme/SKILL.md) | Browser-use + Skills 方案：Web 探索/冒烟选 Browser-use 智能体 + Skills 方案 | `05-UI自动化-Web/browser-use-skills-scheme/` |
@@ -102,24 +102,24 @@
 
 | Skill | 干什么 | 路径 |
 |---|---|---|
-| [playwright-cli-docs-to-json](05-UI自动化-Web/playwright-cli-docs-to-json/SKILL.md) | Playwright-cli-url-docs-to-json-zh：需要把需求/页面文档转成结构化 JSON 用例供执行器消费 | `05-UI自动化-Web/playwright-cli-docs-to-json/` |
+| [playwright-cli-docs-to-json](05-UI自动化-Web/playwright-cli-docs-to-json/SKILL.md) | Playwright CLI 文档转 JSON 用例：需要把需求/页面文档转成结构化 JSON 用例供执行器消费 | `05-UI自动化-Web/playwright-cli-docs-to-json/` |
 | [playwright-cli-run-steps](05-UI自动化-Web/playwright-cli-run-steps/SKILL.md) | Playwright CLI 执行步骤：已有 JSON 用例，需要用 Playwright CLI 逐步执行并记录 | `05-UI自动化-Web/playwright-cli-run-steps/` |
-| [json-case-to-excel](05-UI自动化-Web/json-case-to-excel/SKILL.md) | json-testcase-to-excel-zh：JSON 用例需要转回 Excel 供评审/归档 | `05-UI自动化-Web/json-case-to-excel/` |
+| [json-case-to-excel](05-UI自动化-Web/json-case-to-excel/SKILL.md) | JSON 用例转 Excel：JSON 用例需要转回 Excel 供评审/归档 | `05-UI自动化-Web/json-case-to-excel/` |
 
 ### Browser-use 子 Skill
 
 | Skill | 干什么 | 路径 |
 |---|---|---|
-| [browser-use](05-UI自动化-Web/browser-use/SKILL.md) | browser-use：需要智能体直接操作浏览器完成探索任务 | `05-UI自动化-Web/browser-use/` |
-| [browser-use-case-runner](05-UI自动化-Web/browser-use-case-runner/SKILL.md) | browser-use-case-runner skill：需要用 Browser-use 智能体按用例操作浏览器 | `05-UI自动化-Web/browser-use-case-runner/` |
+| [browser-use](05-UI自动化-Web/browser-use/SKILL.md) | Browser-use 单任务探索：需要智能体直接操作浏览器完成探索任务 | `05-UI自动化-Web/browser-use/` |
+| [browser-use-case-runner](05-UI自动化-Web/browser-use-case-runner/SKILL.md) | Browser-use 按用例执行：已有用例清单，需要 Browser-use 逐条批量执行并记录时使用；单任务探索用 browser-use | `05-UI自动化-Web/browser-use-case-runner/` |
 
 ### Midscene 子 Skill
 
 | Skill | 干什么 | 路径 |
 |---|---|---|
-| [midscene-req-to-cases](05-UI自动化-Web/midscene-req-to-cases/SKILL.md) | Midscene 需求转用例：用 Midscene 方案时，需要从需求生成可执行用例 | `05-UI自动化-Web/midscene-req-to-cases/` |
+| [midscene-req-to-cases](05-UI自动化-Web/midscene-req-to-cases/SKILL.md) | Midscene 需求转用例（Web）：Web 端用 Midscene 方案时，需要从需求生成可执行用例 | `05-UI自动化-Web/midscene-req-to-cases/` |
 | [midscene-run-web-cases](05-UI自动化-Web/midscene-run-web-cases/SKILL.md) | Midscene 执行 Web 用例：已有 Midscene 用例，需要执行并收集结果 | `05-UI自动化-Web/midscene-run-web-cases/` |
-| [midscene-ui-test-report](05-UI自动化-Web/midscene-ui-test-report/SKILL.md) | Midscene UI 测试报告：Midscene 执行完，需要生成可读报告 | `05-UI自动化-Web/midscene-ui-test-report/` |
+| [midscene-ui-test-report](05-UI自动化-Web/midscene-ui-test-report/SKILL.md) | Midscene Web 测试报告：Midscene 执行完，需要生成可读报告 | `05-UI自动化-Web/midscene-ui-test-report/` |
 
 ## UI 自动化 · 06-UI自动化-移动端
 
@@ -127,25 +127,25 @@
 
 | Skill | 干什么 | 路径 |
 |---|---|---|
-| [appium-ios-scheme](06-UI自动化-移动端/appium-ios-scheme/SKILL.md) | Appium 方案（iOS 端）：Android/iOS App UI 自动化选 Appium  | `06-UI自动化-移动端/appium-ios-scheme/` |
-| [maestro-ios-scheme](06-UI自动化-移动端/maestro-ios-scheme/SKILL.md) | Maestro 方案（iOS 端）：移动端冒烟想用 Maestro 的 YAML 流程 | `06-UI自动化-移动端/maestro-ios-scheme/` |
+| [appium-ios-scheme](06-UI自动化-移动端/appium-ios-scheme/SKILL.md) | Appium 方案（iOS 端）：iOS App UI 自动化选 Appium 方案 | `06-UI自动化-移动端/appium-ios-scheme/` |
+| [maestro-ios-scheme](06-UI自动化-移动端/maestro-ios-scheme/SKILL.md) | Maestro 方案（iOS 端）：iOS 冒烟/回归选 Maestro 方案时使用（子 Skill：maestro-flow-author 编写、maestro-run 执行、maestro-report 报告） | `06-UI自动化-移动端/maestro-ios-scheme/` |
 
 ### Maestro 子 Skill
 
 | Skill | 干什么 | 路径 |
 |---|---|---|
-| [maestro-flow-author](06-UI自动化-移动端/maestro-flow-author/SKILL.md) | @maestro-flow-author：需要编写 Maestro YAML 流程 | `06-UI自动化-移动端/maestro-flow-author/` |
-| [maestro-run](06-UI自动化-移动端/maestro-run/SKILL.md) | @maestro-run：已有 Maestro 流程，需要执行 | `06-UI自动化-移动端/maestro-run/` |
-| [maestro-report](06-UI自动化-移动端/maestro-report/SKILL.md) | @maestro-report：Maestro 执行完，需要生成报告 | `06-UI自动化-移动端/maestro-report/` |
+| [maestro-flow-author](06-UI自动化-移动端/maestro-flow-author/SKILL.md) | Maestro 流程编写：需要编写 Maestro YAML 流程 | `06-UI自动化-移动端/maestro-flow-author/` |
+| [maestro-run](06-UI自动化-移动端/maestro-run/SKILL.md) | Maestro 执行：已有 Maestro 流程，需要执行 | `06-UI自动化-移动端/maestro-run/` |
+| [maestro-report](06-UI自动化-移动端/maestro-report/SKILL.md) | Maestro 报告：Maestro 执行完，需要生成报告 | `06-UI自动化-移动端/maestro-report/` |
 
 ### Android 方案与子 Skill
 
 | Skill | 干什么 | 路径 |
 |---|---|---|
 | [appium-android-scheme](06-UI自动化-移动端/appium-android-scheme/SKILL.md) | Appium 方案（Android 端）：Android App UI 自动化选 Appium 方案 | `06-UI自动化-移动端/appium-android-scheme/` |
-| [appium-android-capture-generate](06-UI自动化-移动端/appium-android-capture-generate/SKILL.md) | appium-android-capture-generate：需要抓取 Android 页面结构并生成 Appium 用例 | `06-UI自动化-移动端/appium-android-capture-generate/` |
-| [appium-android-run-pytest](06-UI自动化-移动端/appium-android-run-pytest/SKILL.md) | appium-android-run-pytest：已有 Android Appium 脚本，需要用 pytest 执行 | `06-UI自动化-移动端/appium-android-run-pytest/` |
-| [appium-android-analyze-report](06-UI自动化-移动端/appium-android-analyze-report/SKILL.md) | appium-android-analyze-report：Android 自动化执行完，需要分析结果并生成报告 | `06-UI自动化-移动端/appium-android-analyze-report/` |
+| [appium-android-capture-generate](06-UI自动化-移动端/appium-android-capture-generate/SKILL.md) | Appium Android 抓取生成：需要抓取 Android 页面结构并生成 Appium 用例 | `06-UI自动化-移动端/appium-android-capture-generate/` |
+| [appium-android-run-pytest](06-UI自动化-移动端/appium-android-run-pytest/SKILL.md) | Appium Android 执行（pytest）：已有 Android Appium 脚本，需要用 pytest 执行 | `06-UI自动化-移动端/appium-android-run-pytest/` |
+| [appium-android-analyze-report](06-UI自动化-移动端/appium-android-analyze-report/SKILL.md) | Appium Android 结果分析：Android 自动化执行完，需要分析结果并生成报告 | `06-UI自动化-移动端/appium-android-analyze-report/` |
 
 ## UI 自动化 · 06b-UI自动化-其他端
 
@@ -198,7 +198,7 @@
 
 | Skill | 干什么 | 路径 |
 |---|---|---|
-| [perf-jmeter-script](07-性能测试/perf-jmeter-script/SKILL.md) | 生成压测 JMeter 脚本：需要按计划生成可阶梯加压的 JMeter 脚本 | `07-性能测试/perf-jmeter-script/` |
+| [perf-jmeter-script](07-性能测试/perf-jmeter-script/SKILL.md) | 生成压测 JMeter 脚本：正式性能压测需要 JMeter 脚本（阶梯加压、参数化、监控）时使用；接口功能串联用 generate-jmeter-script | `07-性能测试/perf-jmeter-script/` |
 | [perf-result-analysis](07-性能测试/perf-result-analysis/SKILL.md) | 压测结果分析：压测跑完，需要分析 JTL/报告得出结论 | `07-性能测试/perf-result-analysis/` |
 | [perf-bottleneck-correlation](07-性能测试/perf-bottleneck-correlation/SKILL.md) | 性能指标关联定位瓶颈：需要结合监控定位性能瓶颈 | `07-性能测试/perf-bottleneck-correlation/` |
 
@@ -216,7 +216,7 @@
 
 | Skill | 干什么 | 路径 |
 |---|---|---|
-| [test-data-generation](08-执行回归与缺陷/test-data-generation/SKILL.md) | 批量构造测试数据：需要按接口文档/表结构批量造测试数据 | `08-执行回归与缺陷/test-data-generation/` |
+| [test-data-generation](08-执行回归与缺陷/test-data-generation/SKILL.md) | 批量构造测试数据：功能测试需要批量造业务数据（非压测量级）时使用；压测数据用 perf-data-prep | `08-执行回归与缺陷/test-data-generation/` |
 | [code-to-business-flowchart](08-执行回归与缺陷/code-to-business-flowchart/SKILL.md) | 基于代码库绘制业务流程图：需要把代码里的业务流程画成流程图 | `08-执行回归与缺陷/code-to-business-flowchart/` |
 | [playwright-operation-manual](08-执行回归与缺陷/playwright-operation-manual/SKILL.md) | 网站操作手册编写：需要用 Playwright 探索网站并编写操作手册 | `08-执行回归与缺陷/playwright-operation-manual/` |
 
@@ -225,7 +225,7 @@
 | Skill | 干什么 | 路径 |
 |---|---|---|
 | [submit-bug-tapd](08-执行回归与缺陷/submit-bug-tapd/SKILL.md) | 提交 Bug 到 TAPD：缺陷要提交到 TAPD  | `08-执行回归与缺陷/submit-bug-tapd/` |
-| [submit-bug-zentao](08-执行回归与缺陷/submit-bug-zentao/SKILL.md) | 提交 Bug 到禅道：缺陷要提交到禅道 | `08-执行回归与缺陷/submit-bug-zentao/` |
+| [submit-bug-zentao](08-执行回归与缺陷/submit-bug-zentao/SKILL.md) | 提交 Bug 到禅道：缺陷确认后要提交到禅道（建 Bug、填版本与指派） | `08-执行回归与缺陷/submit-bug-zentao/` |
 | [submit-bug-jira](08-执行回归与缺陷/submit-bug-jira/SKILL.md) | 提交 Bug 到 Jira：缺陷要提交到 Jira  | `08-执行回归与缺陷/submit-bug-jira/` |
 | [bug-statistics-analysis](08-执行回归与缺陷/bug-statistics-analysis/SKILL.md) | Bug 统计分析：需要统计分析一批 Bug  | `08-执行回归与缺陷/bug-statistics-analysis/` |
 

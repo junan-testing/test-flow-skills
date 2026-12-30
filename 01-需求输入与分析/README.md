@@ -23,5 +23,5 @@
 
 | Skill | 干什么 |
 |---|---|
-| [requirement-analysis](requirement-analysis/SKILL.md)（需求分析） | 已有结构化需求，需要拆功能点、规则、异常与依赖 |
-| [requirement-review-test-view](requirement-review-test-view/SKILL.md)（需求评审（测试视角）） | 需求评审前，需要从测试角度找漏洞和提问清单 |
+| [requirement-analysis](requirement-analysis/SKILL.md)（需求分析） | 需求文档已有，需要拆解成功能点、规则与分析表时使用；只评审找问题用 requirement-review-test-view |
+| [requirement-review-test-view](requirement-review-test-view/SKILL.md)（需求评审（测试视角）） | 需求要评审找问题（遗漏、冲突、不可测）时使用；拆解分析用 requirement-analysis |

@@ -6,7 +6,7 @@
 
 | Skill | 干什么 |
 |---|---|
-| [scan-source-api-doc](scan-source-api-doc/SKILL.md)（源码扫描自动生成接口文档） | 需要批量扫描源码自动产出接口清单与文档 |
+| [scan-source-api-doc](scan-source-api-doc/SKILL.md)（源码扫描自动生成接口文档） | 全仓批量扫描源码生成接口文档并与旧文档 diff 时使用；单模块细读用 code-to-api-doc |
 | [api-graph-build](api-graph-build/SKILL.md)（接口依赖知识图谱生成） | 需要理清接口之间的调用与数据依赖关系 |
 
 ## 计划、生成、执行与诊断

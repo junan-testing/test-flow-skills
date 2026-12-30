@@ -14,7 +14,7 @@
 
 | Skill | 干什么 |
 |---|---|
-| [test-data-generation](test-data-generation/SKILL.md)（批量构造测试数据） | 需要按接口文档/表结构批量造测试数据 |
+| [test-data-generation](test-data-generation/SKILL.md)（批量构造测试数据） | 功能测试需要批量造业务数据（非压测量级）时使用；压测数据用 perf-data-prep |
 | [code-to-business-flowchart](code-to-business-flowchart/SKILL.md)（基于代码库绘制业务流程图） | 需要把代码里的业务流程画成流程图 |
 | [playwright-operation-manual](playwright-operation-manual/SKILL.md)（网站操作手册编写） | 需要用 Playwright 探索网站并编写操作手册 |
 
@@ -23,6 +23,6 @@
 | Skill | 干什么 |
 |---|---|
 | [submit-bug-tapd](submit-bug-tapd/SKILL.md)（提交 Bug 到 TAPD） | 缺陷要提交到 TAPD  |
-| [submit-bug-zentao](submit-bug-zentao/SKILL.md)（提交 Bug 到禅道） | 缺陷要提交到禅道 |
+| [submit-bug-zentao](submit-bug-zentao/SKILL.md)（提交 Bug 到禅道） | 缺陷确认后要提交到禅道（建 Bug、填版本与指派） |
 | [submit-bug-jira](submit-bug-jira/SKILL.md)（提交 Bug 到 Jira） | 缺陷要提交到 Jira  |
 | [bug-statistics-analysis](bug-statistics-analysis/SKILL.md)（Bug 统计分析） | 需要统计分析一批 Bug  |
