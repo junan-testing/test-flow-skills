@@ -20,6 +20,6 @@
 
 | Skill | 干什么 |
 |---|---|
-| [perf-jmeter-script](perf-jmeter-script/SKILL.md)（生成压测 JMeter 脚本） | 正式性能压测需要 JMeter 脚本（阶梯加压、参数化、监控）时使用；接口功能串联用 generate-jmeter-script |
+| [perf-jmeter-script](perf-jmeter-script/SKILL.md)（生成压测 JMeter 脚本） | 需要按计划生成可阶梯加压的 JMeter 脚本 |
 | [perf-result-analysis](perf-result-analysis/SKILL.md)（压测结果分析） | 压测跑完，需要分析 JTL/报告得出结论 |
 | [perf-bottleneck-correlation](perf-bottleneck-correlation/SKILL.md)（性能指标关联定位瓶颈） | 需要结合监控定位性能瓶颈 |
