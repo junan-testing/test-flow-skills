@@ -180,4 +180,4 @@ python3 tools/validate_skills.py   # 80 个 Skill 格式/分类/凭据校验
 
 ## 许可证
 
-暂未附许可证。想拿去用的话，先开个 issue 问一声。
+[MIT](LICENSE)。随便用、随便改、商用也行，保留版权声明就行。
