@@ -1,0 +1,25 @@
+# 性能测试
+
+大分类：性能测试。本目录按小分类分组，每条一句话说明干什么。
+
+## 需求与计划
+
+| Skill | 干什么 |
+|---|---|
+| [clarify-perf-requirement](clarify-perf-requirement/SKILL.md)（澄清压测需求） | 压测前需求含糊，需要把指标与场景问清 |
+| [generate-perf-plan](generate-perf-plan/SKILL.md)（生成性能测试计划） | 已有澄清表，需要写性能测试计划 |
+
+## 数据与环境准备
+
+| Skill | 干什么 |
+|---|---|
+| [perf-data-prep](perf-data-prep/SKILL.md)（性能测试数据准备） | 压测需要批量造数据 |
+| [perf-env-readiness](perf-env-readiness/SKILL.md)（压测环境与数据就绪校验） | 开压前需要检查环境与数据是否就绪 |
+
+## 脚本、执行与分析
+
+| Skill | 干什么 |
+|---|---|
+| [perf-jmeter-script](perf-jmeter-script/SKILL.md)（生成压测 JMeter 脚本） | 需要按计划生成可阶梯加压的 JMeter 脚本 |
+| [perf-result-analysis](perf-result-analysis/SKILL.md)（压测结果分析） | 压测跑完，需要分析 JTL/报告得出结论 |
+| [perf-bottleneck-correlation](perf-bottleneck-correlation/SKILL.md)（性能指标关联定位瓶颈） | 需要结合监控定位性能瓶颈 |
