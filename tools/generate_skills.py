@@ -682,32 +682,6 @@ _fix("miniprogram-automator-scheme", steps=[
     "真机能力边界先说明，wx API 需 mock 的单独列；失败保存截图与控制台日志",
 ])
 
-# platform split: make unspecified-platform routing explicit instead of relying on a single platform word
-_fix("midscene-req-to-cases",
-     desc="Web 端用 Midscene 方案，需要从需求生成可执行用例时使用；桌面端用 midscene-desktop-req-to-cases，平台未指定先确认",
-     guard_add="平台未指定时先确认 Web/桌面，不按默认平台猜。")
-_fix("midscene-desktop-req-to-cases",
-     desc="桌面端用 Midscene 方案，需要从需求生成可执行用例时使用；Web 端用 midscene-req-to-cases，平台未指定先确认",
-     guard_add="平台未指定时先确认 Web/桌面，不按默认平台猜。")
-_fix("midscene-js-skill-scheme-web",
-     desc="Web UI 自动化选 Midscene.js 视觉方案时使用；桌面端用 midscene-js-skill-scheme-desktop，平台未指定先确认",
-     guard_add="平台未指定时先确认 Web/桌面，不按默认平台猜。")
-_fix("midscene-js-skill-scheme-desktop",
-     desc="桌面端 UI 自动化选 Midscene.js 视觉方案时使用；Web 端用 midscene-js-skill-scheme-web，平台未指定先确认",
-     guard_add="平台未指定时先确认 Web/桌面，不按默认平台猜。")
-_fix("midscene-run-web-cases",
-     desc="Web 端已有 Midscene 用例，需要执行并收集结果时使用；桌面端用 midscene-run-desktop-cases，平台未指定先确认",
-     guard_add="平台未指定时先确认 Web/桌面，不按默认平台猜。")
-_fix("midscene-run-desktop-cases",
-     desc="桌面端已有 Midscene 用例，需要执行并出报告时使用；Web 端用 midscene-run-web-cases，平台未指定先确认",
-     guard_add="平台未指定时先确认 Web/桌面，不按默认平台猜。")
-_fix("appium-ios-scheme",
-     desc="iOS App UI 自动化选 Appium 方案时使用；Android 用 appium-android-scheme，平台未指定先确认",
-     guard_add="平台未指定时先确认 iOS/Android，不按默认平台猜。")
-_fix("appium-android-scheme",
-     desc="Android App UI 自动化选 Appium 方案时使用；iOS 用 appium-ios-scheme，平台未指定先确认",
-     guard_add="平台未指定时先确认 iOS/Android，不按默认平台猜。")
-
 
 # scheme selection boundaries
 for _slug, _sel in [

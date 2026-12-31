@@ -1,6 +1,6 @@
 ---
 name: midscene-js-skill-scheme-desktop
-description: 桌面端 UI 自动化选 Midscene.js 视觉方案时使用；Web 端用 midscene-js-skill-scheme-web，平台未指定先确认
+description: 桌面端 UI 自动化选 Midscene.js 视觉方案时使用
 metadata:
   category: UI 自动化
   subcategory: 桌面视觉（Midscene）
@@ -21,7 +21,7 @@ metadata:
 
 ## 护栏
 
-- 桌面视觉定位受分辨率与缩放影响，执行前固定分辨率与 DPI；截图含敏感信息先脱敏。平台未指定时先确认 Web/桌面，不按默认平台猜。选型：桌面自绘界面、控件抓不到时考虑；需模型费用，误判要人工复核关键步。
+- 桌面视觉定位受分辨率与缩放影响，执行前固定分辨率与 DPI；截图含敏感信息先脱敏。选型：桌面自绘界面、控件抓不到时考虑；需模型费用，误判要人工复核关键步。
 - 不编造未提供的信息；读不到、没确认的写“待确认”，并说明需要什么才能确认。
 - 截图、页面源码、日志、请求响应在保存或分享前脱敏；手机号、订单号、账号标识、Token 不进产物。
 - 账号、Token、密码只走环境变量或工具自身配置，绝不写进 Skill、脚本和仓库；产物含敏感信息先脱敏。

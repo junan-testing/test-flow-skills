@@ -1,6 +1,6 @@
 ---
 name: midscene-req-to-cases
-description: Web 端用 Midscene 方案，需要从需求生成可执行用例时使用；桌面端用 midscene-desktop-req-to-cases，平台未指定先确认
+description: Web 端用 Midscene 方案时，需要从需求生成可执行用例时使用
 metadata:
   category: UI 自动化
   subcategory: Midscene 子 Skill
@@ -20,7 +20,7 @@ metadata:
 
 ## 护栏
 
-- 自然语言步骤要具体到按钮文案与输入值。平台未指定时先确认 Web/桌面，不按默认平台猜。
+- 自然语言步骤要具体到按钮文案与输入值。
 - 不编造未提供的信息；读不到、没确认的写“待确认”，并说明需要什么才能确认。
 - 截图、页面源码、日志、请求响应在保存或分享前脱敏；手机号、订单号、账号标识、Token 不进产物。
 - 账号、Token、密码只走环境变量或工具自身配置，绝不写进 Skill、脚本和仓库；产物含敏感信息先脱敏。

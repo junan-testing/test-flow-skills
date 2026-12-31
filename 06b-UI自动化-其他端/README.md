@@ -21,9 +21,9 @@
 
 | Skill | 干什么 |
 |---|---|
-| [midscene-js-skill-scheme-desktop](midscene-js-skill-scheme-desktop/SKILL.md)（Midscene.js 方案（桌面端）） | 桌面端 UI 自动化选 Midscene.js 视觉方案时使用；Web 端用 midscene-js-skill-scheme-web，平台未指定先确认 |
-| [midscene-desktop-req-to-cases](midscene-desktop-req-to-cases/SKILL.md)（midscene-desktop-req-to-cases） | 桌面端用 Midscene 方案，需要从需求生成可执行用例时使用；Web 端用 midscene-req-to-cases，平台未指定先确认 |
-| [midscene-run-desktop-cases](midscene-run-desktop-cases/SKILL.md)（midscene-run-desktop-cases） | 桌面端已有 Midscene 用例，需要执行并出报告时使用；Web 端用 midscene-run-web-cases，平台未指定先确认 |
+| [midscene-js-skill-scheme-desktop](midscene-js-skill-scheme-desktop/SKILL.md)（Midscene.js 方案（桌面端）） | 桌面端 UI 自动化选 Midscene.js 视觉方案时 |
+| [midscene-desktop-req-to-cases](midscene-desktop-req-to-cases/SKILL.md)（midscene-desktop-req-to-cases） | 桌面端用 Midscene 方案时，需要从需求生成可执行用例时 |
+| [midscene-run-desktop-cases](midscene-run-desktop-cases/SKILL.md)（midscene-run-desktop-cases） | 已有 Midscene 桌面用例，需要执行并出报告时 |
 
 ## 鸿蒙
 
