@@ -49,9 +49,6 @@ CATEGORIES = [
   ("generate-excel-cases","生成 Excel 用例","已编写","需要把测试点展开成可执行 Excel 用例时使用","测试点清单、用例模板字段","Excel 用例表（编号、模块、标题、前置、步骤、预期、优先级）",
    ["确认模板字段，没有模板时用默认字段并说明","每个测试点展开为用例：前置条件、步骤编号、每步预期","数据类用例写清具体测试数据，不写“输入合法值”","编号规则统一，优先级与测试点保持一致","输出后自查：空字段、步骤与预期对不上、重复用例"],
    "步骤必须可执行：写清点什么、输什么、看什么。","把测试点展开成 Excel 用例"),
-  ("generate-api-cases","生成 API 测试用例","已编写","在需求/用例阶段，已有接口说明，需要生成 API 测试用例时使用","结构化接口文档、业务规则","API 用例表（场景、请求、断言、数据依赖、清理）",
-   ["每个接口先覆盖：正常、必填缺失、类型错误、边界、权限","业务规则单独成例：状态流转、金额计算、幂等、重复提交","断言写到字段级：状态码、业务码、关键字段、落库/状态变化","标注数据依赖与清理方式，能独立执行的不要串行依赖"],
-   "断言不许只写“返回成功”；接口文档没写的字段不要编。","根据接口文档生成 API 测试用例"),
   ("playwright-doc-to-cases","基于 Playwright CLI + 需求生成用例","已编写","需要结合真实页面探索和需求文档生成 UI 用例时使用","需求文档、测试环境地址、账号（环境变量）","UI 用例表（页面、操作、预期、定位线索）",
    ["先读需求列页面与主流程","用 Playwright 打开页面核对真实元素与文案，记录差异","按真实页面写步骤与预期，定位线索写角色/文案优先","页面与需求不一致处单独列为待确认/疑似缺陷"],
    "只在测试环境探索；账号密码走环境变量，不写进用例文件。","打开测试环境对照需求生成 UI 用例"),
@@ -215,10 +212,16 @@ def _retitle(folder, slug, cn):
             return
     raise KeyError(slug)
 
-# API case generation also lives in the interface group (own entry)
-_api_case = next(s for s in _cat("02-用例生成与评审")[2] if s[0] == "generate-api-cases")
 _cat("03-接口测试")[2].append(
-    ("generate-api-cases-from-doc", "生成 API 测试用例（接口文档版）", "自有条目", "在接口测试阶段，已有结构化接口文档，需要按接口逐个生成用例时使用") + _api_case[4:])
+    ("generate-api-cases-from-doc", "生成 API 测试用例（接口文档版）", "已编写", "在接口测试阶段，已有结构化接口文档，需要按接口逐个生成用例时使用",
+     "结构化接口文档、业务规则",
+     "API 用例表（场景、请求、断言、数据依赖、清理）",
+     ["每个接口先覆盖：正常、必填缺失、类型错误、边界、权限",
+      "业务规则单独成例：状态流转、金额计算、幂等、重复提交",
+      "断言写到字段级：状态码、业务码、关键字段、落库/状态变化",
+      "标注数据依赖与清理方式，能独立执行的不要串行依赖"],
+     "断言不许只写“返回成功”；接口文档没写的字段不要编。",
+     "根据接口文档生成 API 测试用例"))
 
 # Interface automation group
 _retitle("04-接口自动化", "api-graph-build", "接口依赖知识图谱生成")
@@ -396,15 +399,21 @@ COMMON_GUARDRAILS = [
 
 
 # --- review round fixes: trigger boundaries, safety gates, file verification ---
-def _fix(slug, desc=None, steps_add=None, guard_add=None, inputs=None):
+def _fix(slug, desc=None, steps_add=None, guard_add=None, inputs=None,
+         title=None, outputs=None, steps=None, guard=None, example=None):
     for _folder, _title, _skills in CATEGORIES:
         for _i, _s in enumerate(_skills):
             if _s[0] == slug:
                 s = list(_s)
+                if title: s[1] = title
                 if desc: s[3] = desc
                 if inputs: s[4] = inputs
+                if outputs: s[5] = outputs
+                if steps is not None: s[6] = list(steps)
                 if steps_add: s[6] = list(s[6]) + steps_add
+                if guard is not None: s[7] = guard
                 if guard_add: s[7] = s[7] + guard_add
+                if example: s[8] = example
                 _skills[_i] = tuple(s)
 
 _fix("requirement-analysis", desc="需求文档已有，需要拆解成功能点、规则与分析表时使用；只评审找问题用 requirement-review-test-view")
@@ -460,6 +469,219 @@ _fix("appium-ios-scheme", steps_add=["前置门槛先确认：macOS/Xcode、WebD
 _fix("obsidian-search", steps_add=["用 ripgrep 类工具检索，排除 .obsidian 与附件目录；结果给路径+行号+原文片段，超限截断并说明"])
 _fix("bug-statistics-analysis", steps_add=["根因没标注的不猜，单列未标注数；趋势给新增/关闭/积压三条线，不只给总数"])
 
+# --- second review round: remove duplicated steps, fix mismatched acceptance, add executable preconditions ---
+_fix("generate-test-points", steps=[
+    "按功能点拆正常、异常、边界、权限、数据等适用维度；某维度不适用写“不适用：原因”，不硬凑",
+    "业务规则逐条变测试点，计算类写清预期口径",
+    "状态流转画状态表，非法流转单独成点",
+    "标注优先级（P0 核心流程/资金/数据安全，P1 重要分支，P2 边缘）与需求依据",
+    "删重复点并说明合并原因；功能点多时按模块分批拆",
+])
+_fix("generate-xmind-cases", steps=[
+    "按模块→功能→场景→测试点四级组织，叶子节点写预期结果",
+    "异常与边界单独分支，不和正常流程混排",
+    "输出 Markdown 大纲文件（UTF-8），优先级用文字前缀 [P0]/[P1] 标（XMind 标记导入会丢）",
+    "说明导入 XMind 的方法（Import → Markdown）；不声称生成 .xmind 文件",
+])
+_fix("generate-excel-cases", steps=[
+    "确认模板字段，没有模板时用默认字段并说明",
+    "每个测试点展开为用例：前置条件、步骤编号、每步预期",
+    "数据类用例写清具体测试数据，不写“输入合法值”",
+    "编号统一为 TC-模块-序号，优先级与测试点保持一致",
+    "真生成 .xlsx 并打开校验行数/字段；无工具时只交可粘贴表格文本并明确标注未生成文件",
+    "自查空字段、步骤与预期对不上、重复用例",
+])
+_fix("requirement-review-test-view", steps=[
+    "查完整性：主流程、异常、边界、权限、数据口径是否齐全",
+    "查一致性：文案、原型、规则之间是否冲突",
+    "查可测性：有没有可观察结果、数据如何准备、环境如何满足",
+    "查兼容与回归：老数据、老版本、上下游影响",
+    "按阻塞/重要/一般分级（阻塞=无法开发/测试，重要=影响核心流程，一般=表述不清），每条写判定理由与建议改法",
+])
+_fix("read-modao-prototype", steps=[
+    "确认项目与页面范围",
+    "逐页提取元素、文案、点击跳转与状态",
+    "把评论/批注并入对应页面",
+    "按本文件「输出模板」段输出：页面、元素、文案、状态、跳转、规则逐项填，缺的标待确认",
+])
+_fix("read-feishu-requirement", guard="没有飞书工具时请用户导出：文档导出 Markdown/Word/PDF，多维表格导出 XLSX/CSV；不要假装已打开链接。")
+_fix("generate-jmeter-script", desc="接口功能串联需要 JMeter 脚本（单线程/小并发验证流程）时使用；正式压测用 perf-jmeter-script",
+     steps=[
+         "确认范围：单接口或串联流程，仅做功能验证；压测场景转 perf-jmeter-script",
+         "变量化：域名、账号、Token 提取与传递",
+         "每个请求加断言：状态码 + 业务字段",
+         "输出后说明先单线程冒烟再放大（小并发上限需确认）",
+         "生成 .jmx 后用 JMeter 非 GUI 模式单线程真跑一遍，确认能打开、能跑通再交付",
+     ],
+     guard="功能验证默认单线程；小并发上限与目标地址需确认；正式压测转 perf-jmeter-script。")
+_fix("code-to-api-doc", example="只根据订单模块代码生成接口文档")
+_fix("read-swagger-api-doc", steps=[
+    "先按 openapi/swagger 字段判断版本，再解析 paths 与 components（OAS 3）或 definitions/parameters/securityDefinitions（Swagger 2）",
+    "每个接口整理：方法、路径、鉴权、入参表、出参表、错误码",
+    "枚举与必填、类型、长度、格式约束逐项保留",
+    "按本文件「输出模板」段输出，标注文档版本与来源",
+])
+_fix("har-to-api-doc", steps=[
+    "先脱敏：Token、Cookie、手机号、证件号全部打码，再做任何分析",
+    "按域名与路径过滤，按 method+规范化 path+查询参数名 合并同接口多次请求；GraphQL 按 operationName 分组；WebSocket 单独说明",
+    "从样本归纳参数：类型、枚举取值；必填只能标推测（可选字段每次都传会被误判）",
+    "响应结构合并多样本，标注只出现过一次的字段",
+    "按本文件「输出模板」段输出，推测项标注“抓包推测”",
+])
+_fix("scan-source-api-doc", inputs="后端仓库、扫描范围与排除目录、旧文档路径/版本（可选）", steps=[
+    "先定扫描范围、框架识别（路由注解/配置）与排除目录",
+    "批量提取接口、参数、鉴权、异常码",
+    "与已有文档 diff：先确认旧文档路径/版本和接口身份键（method+path 或 operationId）；无基线时只做首次扫描并标注未执行 diff",
+    "输出扫描覆盖率：文件扫描率=已扫描候选文件数/范围内候选文件数；路由识别率=已识别路由数/可静态识别或抽样确认的应识别数，按模块分别报",
+    "静态扫描结果抽查验证，不把静态扫描当真实契约",
+])
+_fix("generate-postman-collection", guard_add="执行前确认环境、账号、请求范围；写/不可逆请求逐项确认，或默认只做 schema/导入校验；输出请求清单与清理方案。")
+_fix("api-case-to-pytest", guard_add="执行前确认测试环境、账号与数据；写操作与清理清单经确认；未确认时只交静态检查并标注未执行。")
+_fix("api-failure-analysis", inputs="失败日志、请求/响应、Allure 报告、测试源码/项目目录、运行命令、环境访问方式", steps=[
+    "优先离线分析已捕获的请求/响应/日志；需要重放时确认环境、幂等性、数据范围与请求上限，写请求先获人工确认",
+    "先复现单条失败，保存完整请求/响应",
+    "按唯一口径分类：脚本实现、数据失效/污染、环境/依赖、鉴权限流、接口契约变更、产品缺陷",
+    "每类给出证据，不靠猜；同类失败合并",
+    "产品缺陷转缺陷提交格式，其余给修复动作",
+    "修复后必须重跑验证并报结果；没重跑不算修好",
+])
+_fix("submit-bug-jira", steps=[
+    "按本文件「输出模板」段整理缺陷，字段映射项目必填项",
+    "从项目元数据读取实际必填字段与字段 ID（Jira createmeta），不把优先级等写成固定必填",
+    "提交前按标题+模块+错误码/堆栈查重（含已关闭和近期单）；疑似重复先给人确认",
+    "预览确认后只提交一次；请求超时先按标题/关联 ID 查是否已创建，禁止直接重试创建",
+    "回读验证并记录 Key；逐项上传附件并验证能打开",
+])
+_fix("submit-bug-tapd", steps=[
+    "按本文件「输出模板」段整理缺陷，字段映射项目必填项",
+    "从项目模板读取实际必填字段与字段 ID，不把迭代等写成固定必填",
+    "提交前按标题+模块+错误码/堆栈查重（含已关闭和近期单）；疑似重复先给人确认",
+    "预览确认后只提交一次；请求超时先按标题/关联 ID 查是否已创建，禁止直接重试创建",
+    "回读验证并记录单号/链接；逐项上传附件并验证能打开",
+])
+_fix("submit-bug-zentao", steps=[
+    "按本文件「输出模板」段整理缺陷，字段映射项目必填项",
+    "从产品元数据读取实际必填字段与可指派用户，不把指派等写成固定必填",
+    "提交前按标题+模块+错误码/堆栈查重（含已关闭和近期单）；疑似重复先给人确认",
+    "预览确认后只提交一次；请求超时先按标题/关联 ID 查是否已创建，禁止直接重试创建",
+    "回读验证并记录单号/链接；逐项上传附件并验证能打开",
+])
+_fix("perf-jmeter-script", steps=[
+    "线程组按计划阶梯参数化，不写死；先写明控制目标是 TPS 还是并发用户数",
+    "目标 TPS 用 Throughput Shaping Timer/Constant Throughput Timer（注明插件依赖）；目标并发用线程组/Concurrency Thread Group；线程数按 Little's Law 估算并试跑校准",
+    "断言与错误率统计开启，结果文件路径规范",
+    "前置登录：共享只读 Token 用 setUp Thread Group + __setProperty 全局属性，业务线程用 ${__P(token)} 读取；每虚拟用户会话用 Once Only Controller 并按账号池分配，写明 Token 过期刷新",
+    "脚本默认参数为小流量安全值（1 线程），正式阶梯参数单独成文件并标注",
+    "参数化数据文件、思考时间、关 GUI 监听器；非 GUI 单线程验证能跑，并至少用 2 线程验证登录态传递",
+])
+_fix("clarify-perf-requirement", steps=[
+    "先定：压哪个环境、是否生产、谁批准",
+    "问清压测对象、场景占比、峰值/平均业务量、目标 TPS、并发用户数、思考时间与发送节奏；无法同时给出时用 Little's Law 换算并写明假设",
+    "问清通过标准：P95/P99 响应时间上限、错误率上限（写清分母）、持续时间",
+    "问清数据量级与分布、是否含登录等前置、造数/打标/清理要求",
+    "输出澄清表（本文件「输出模板」段），未确认项标注负责人；未确认只阻塞正式压测，不阻塞澄清表",
+])
+_fix("perf-env-readiness", steps=[
+    "查目标环境版本、配置、资源规格与生产差异",
+    "查监控是否接入、时钟同步、日志级别、限流开关状态",
+    "查数据量、账号池、Token 有效期",
+    "查压测机 CPU/内存/网络/文件句柄、JMeter 版本与插件、Agent 数、网络拓扑/DNS/防火墙/TLS，并记录压测机先饱和判定指标",
+    "单线程冒烟链路，确认断言与提取器正确",
+])
+_fix("perf-data-prep", guard_add="不造真实个人信息，优先合成数据；生成速率上限、唯一键/幂等、批次记录、部分失败可重试不重复插入；数据库写入事务与回滚策略。")
+_fix("test-data-generation", guard_add="不造真实个人信息，优先合成数据；生成速率上限、唯一键/幂等、批次记录、部分失败可重试不重复插入。")
+_fix("bug-statistics-analysis", steps=[
+    "按模块、严重程度、状态、发现阶段分布统计",
+    "根因分类：需求、代码、数据、环境、脚本；根因没标注的不猜，单列未标注数",
+    "趋势仅在具备创建时间、关闭时间及状态流转记录时计算；只有当前快照时标注趋势不可计算",
+    "新增/关闭/积压三条线，不只给总数；找高频模块与重复问题，给改进建议",
+    "数字与源数据对账，口径写清",
+])
+_fix("code-change-regression-list", steps=[
+    "解析 diff：改了哪些文件、接口、配置、表结构",
+    "映射影响面：直接功能、上下游、公共组件波及范围",
+    "DDL/migration 单独生成迁移、回填、回滚、新旧结构兼容、旧数据读取回归项",
+    "从用例库挑必测与抽测，逐条写理由",
+    "高风险改动（删列/改类型/大表回填/不可逆迁移）单独标注并建议冒烟先行",
+])
+_fix("playwright-operation-manual", steps=[
+    "用 Playwright 浏览器上下文/storageState 按角色登录，确认网站版本与范围",
+    "按场景逐步执行并记录 URL、页面标题、关键控件与截图路径",
+    "手册步骤写用户视角：点什么、填什么、看到什么",
+    "异常与权限差异单独成节；未走通流程标待确认",
+    "截图/日志/storageState 脱敏且不入库；标注采集日期与版本",
+])
+_fix("playwright-doc-to-cases", steps=[
+    "先读需求列页面与主流程",
+    "用 Playwright CLI 打开测试环境（playwright-cli open <URL> / snapshot / screenshot，或 npx playwright codegen <URL>），核对真实元素与文案；登录态用 storageState/环境变量注入",
+    "按真实页面写步骤与预期，定位线索写角色/文案优先",
+    "页面与需求不一致处单独列为待确认/疑似缺陷",
+])
+_fix("api-execute-allure-report", steps=[
+    "执行前确认环境、账号与数据状态",
+    "按冒烟/全量分批执行，保留原始日志；使用 pytest --alluredir=... 生成结果",
+    "生成 Allure 报告并核对 passed/failed/broken/skipped/unknown 与重试通过",
+    "失败清单转失败诊断 Skill，不手工改报告数字",
+])
+_fix("appium-android-scheme", steps=[
+    "确认前置：JDK 17、Android SDK platform-tools、adb devices、Appium 2 与 uiautomator2 驱动",
+    "用 appium-android-capture-generate 抓取页面生成用例/脚本骨架",
+    "用 appium-android-run-pytest 执行并收集证据",
+    "用 appium-android-analyze-report 分析失败并归因",
+    "定位优先 resource-id，其次 accessibility id，再 uiautomator；避免脆弱 XPath 与坐标点击",
+    "处理权限弹窗（autoGrantPermissions）与登录态；真机/模拟器结果分开",
+])
+_fix("appium-android-capture-generate", steps=[
+    "dump 页面结构：adb shell uiautomator dump /sdcard/window.xml && adb pull /sdcard/window.xml，或用 Appium inspector",
+    "按主流程挑关键控件，定位优先 resource-id，其次 content-desc，标注无稳定定位元素",
+    "按主流程生成 pytest + Appium 脚本骨架并补断言",
+    "标注无稳定定位元素的替代方案（图像/坐标）与风险",
+])
+_fix("appium-android-run-pytest", steps=[
+    "确认设备与 App 版本：adb devices、Appium server 与驱动",
+    "准备 pytest + Appium fixture；按 udid 分片，同一设备同一时间只跑一个 session",
+    "执行：pytest -q tests/ --junitxml=out/junit.xml；失败保存截图、页面源码、logcat",
+    "汇总结果并转 appium-android-analyze-report 分析",
+])
+_fix("appium-android-analyze-report", steps=[
+    "汇总通过/失败与耗时，数字与执行记录对账",
+    "分类：定位失效、设备问题、数据问题、产品缺陷",
+    "每类附截图、页面源码或 logcat 证据与修复动作",
+    "产品缺陷转缺陷提交格式",
+])
+_fix("pywinauto-runner", steps=[
+    "执行前确认应用版本、登录态、数据状态；只结束本脚本启动的 PID（taskkill /PID），不误杀其他进程",
+    "确认管理员权限/UAC、DPI 缩放、多显示器与锁屏状态",
+    "逐条执行，失败保存窗口截图与当时控件树，不跳步继续",
+    "弹窗与权限提示单独处理并记录出现条件",
+    "汇总通过/失败，转 pywinauto-analyze-report 分析",
+])
+_fix("pywinauto-scheme", steps=[
+    "先定 backend：UIA 优先（WPF/UWP 必须 UIA），老控件试 win32；确认管理员权限/UAC、DPI、多显示器与锁屏",
+    "先用 Inspect.exe / Accessibility Insights 确认控件树与定位方式",
+    "操作与断言分开，等待控件状态而非固定 sleep",
+    "失败保存窗口截图与控件树",
+    "串联子 Skill：pywinauto-capture-generate → pywinauto-runner → pywinauto-analyze-report",
+])
+_fix("hypium-hdc-scheme", steps=[
+    "先 hdc list targets 确认连接与设备状态；确认 HAP 包签名、API 版本",
+    "用 Hypium 组织用例，用 UiTest（@ohos.UiTest）定位控件与断言",
+    "运行并记录结果；失败保存截图与 hilog",
+    "鸿蒙版本差异标注清楚；真机结果单独报",
+])
+_fix("maestro-flow-author", steps=[
+    "写最小 YAML：appId、launchApp、tapOn/inputText/assertVisible/takeScreenshot",
+    "定位优先 testID，其次文案；凭据用 ${ENV} 环境变量",
+    "一条流程只验一个主路径，保持短小；本地先跑通一条再批量生成",
+    "确认设备/模拟器与 Maestro 运行前提（Java 版本按实际版本核实）",
+])
+_fix("miniprogram-automator-scheme", steps=[
+    "确认开发者工具登录且有项目权限，开启 设置→安全设置→服务端口；确认基础库版本",
+    "安装 miniprogram-automator；按平台配置 cliPath，使用 automator.launch({projectPath, cliPath}) 或 connect()",
+    "页面与元素定位按小程序组件结构；主流程断言写页面数据与可见文案",
+    "真机能力边界先说明，wx API 需 mock 的单独列；失败保存截图与控制台日志",
+])
+
 
 # scheme selection boundaries
 for _slug, _sel in [
@@ -479,45 +701,145 @@ for _slug, _sel in [
 ]:
     _fix(_slug, guard_add=_sel)
 
+TEMPLATE_MAP = {
+    "read-figma-prototype": "结构化需求文档模板.md",
+    "read-lanhu-prototype": "结构化需求文档模板.md",
+    "read-axure-prototype": "结构化需求文档模板.md",
+    "read-modao-prototype": "结构化需求文档模板.md",
+    "read-feishu-requirement": "结构化需求文档模板.md",
+    "read-office-requirement": "结构化需求文档模板.md",
+    "code-to-requirement-doc": "结构化需求文档模板.md",
+    "read-swagger-api-doc": "结构化接口文档模板.md",
+    "read-yapi-api-doc": "结构化接口文档模板.md",
+    "code-to-api-doc": "结构化接口文档模板.md",
+    "har-to-api-doc": "结构化接口文档模板.md",
+    "playwright-cli-docs-to-json": "JSON用例模板.md",
+    "playwright-cli-skills-scheme": "JSON用例模板.md",
+    "clarify-perf-requirement": "压测需求澄清表.md",
+    "submit-bug-jira": "缺陷提交模板.md",
+    "submit-bug-tapd": "缺陷提交模板.md",
+    "submit-bug-zentao": "缺陷提交模板.md",
+}
+
+ACCEPTANCE_OVERRIDES = {
+    "read-figma-prototype": ["画板数、页面数与读取范围对账，未读页面逐条说明。", "每条规则/交互有画板或批注来源；推测与待确认分开。", "输出符合「输出模板」字段，无敏感信息。"],
+    "read-lanhu-prototype": ["页面数、标注数与导出来源对账，漏页说明原因。", "文案/尺寸/状态/跳转有来源页面；推测标待确认。", "产物符合模板，无敏感信息。"],
+    "read-axure-prototype": ["页面树与页面清单对账；动态面板状态、条件分支逐项列出。", "每条交互/规则有页面或说明来源，未说明标待确认。", "输出符合模板，无敏感信息。"],
+    "read-modao-prototype": ["页面数与读取范围对账，漏页说明原因。", "每条元素/跳转/规则有来源页面；推测标待确认。", "输出符合模板，无敏感信息。"],
+    "read-feishu-requirement": ["章节数、表格数、图片说明数与原文档对账，漏项说明。", "每条规则有章节引用；图片内容未看清标待人工核对。", "输出符合模板，无敏感信息。"],
+    "read-office-requirement": ["页数/章节/表格数与文件对账；扫描页/图片页逐页标注核对状态。", "规则保留页码/章节引用；矛盾与含糊项进待确认。", "输出符合模板，无敏感信息。"],
+    "code-to-requirement-doc": ["模块数、入口路由/接口数、数据表数与代码扫描清单对账，漏项说明。", "每条规则有代码文件/位置证据；代码反推与事实分开。", "文档头含仓库路径、commit、扫描时间；开关/死代码标未上线。"],
+    "requirement-analysis": ["功能点数=各模块之和、规则数=各业务域之和，口径写清。", "每条规则/异常有需求章节依据；待确认项按阻塞程度排序并写清谁确认。", "风险按高/中/低标注依据，不把推测写成需求结论。"],
+    "requirement-review-test-view": ["每条问题引用需求章节/原文，并给出阻塞/重要/一般判定理由。", "问题数=各等级之和；建议改法可执行。", "待确认问题与评审意见分开列出。"],
+    "generate-test-points": ["需求编号覆盖表：每个需求至少一条测试点；未覆盖逐条说明。", "测试点维度按适用性标注，不适用写原因，不硬凑。", "编号/优先级/依据齐全，重复点合并有说明。"],
+    "generate-xmind-cases": ["Markdown 大纲文件真实落盘，层级不超过四级。", "叶子节点都有预期；优先级 [P0]/[P1] 前缀全覆盖。", "说明 XMind 导入方法；不声称生成 .xmind 文件。"],
+    "generate-excel-cases": ["xlsx 真实生成并能被 openpyxl/表格工具打开；若只交文本必须明确标注未生成文件。", "行数、列头、编号唯一性校验通过；步骤与预期一一对应。", "示例数据为具体值；无空字段、无重复用例。"],
+    "generate-api-cases-from-doc": ["每个接口的正常/必填缺失/类型错误/边界/权限场景有对应用例；覆盖缺口逐条列出。", "断言到字段级；文档未写的字段标待确认，不编造。", "用例表含数据依赖与清理方式；编号唯一。"],
+    "test-case-review": ["每条问题引用具体用例编号/测试点编号及缺失的需求依据。", "覆盖结论给出已覆盖/缺用例/不适用计数并与测试点总数对账。", "评审只给问题和建议；未直接改原用例（除非用户要求）。"],
+    "playwright-doc-to-cases": ["UI 用例表字段齐全；页面/元素与实测页面一致。", "页面与需求不一致处列为待确认/疑似缺陷。", "未实际探索时明确说明，不假装。"],
+    "read-swagger-api-doc": ["按 openapi/swagger 版本分别解析；paths×methods 与输出接口数对账。", "$ref 展开完整；必填/枚举/约束/错误码保留。", "标注文档版本与来源；无敏感信息。"],
+    "read-yapi-api-doc": ["接口数、分类数与导出数据对账，漏项说明。", "每个接口的路径/方法/参数/响应/备注来源明确；Mock 与真实规则分开。", "输出符合模板；无凭据。"],
+    "code-to-api-doc": ["已识别路由/Controller 方法与代码清单对账，漏项说明。", "每个接口有来源文件/行号；参数、鉴权、异常码可追溯。", "动态路径/推断字段标待确认；输出符合模板。"],
+    "har-to-api-doc": ["去重请求数（method+path+参数名）与 HAR 样本对账；过滤范围说明。", "参数类型/枚举来自多样本；必填仅标推测；单次字段单独标注。", "请求/响应示例已脱敏；无 Token/Cookie/个人信息。"],
+    "scan-source-api-doc": ["文件扫描率、路由识别率分别按模块报，分子分母写清。", "与旧文档 diff 前明确基线；无基线时只做首次扫描并标注未执行 diff。", "静态扫描结果经抽查；接口清单与识别数对账。"],
+    "generate-jmeter-script": ["生成 .jmx 文件可被 JMeter 打开；XML 结构校验通过。", "非 GUI 单线程冒烟实际跑过并报结果；未跑明确说明。", "变量/断言/提取器齐全；示例数据为占位值，不含真实凭据。"],
+    "generate-postman-collection": ["Collection 为 v2.1 schema，environment 文件存在且变量为占位值。", "导入 Postman/Newman 校验通过；写请求/不可逆请求已列出并经确认。", "请求命名与用例编号对应；断言到业务字段。"],
+    "api-case-to-pytest": ["pytest --collect-only 通过；冒烟子集真跑并报结果（未跑明确说明）。", "用例与脚本编号一一对应；断言逐条对应预期。", "数据准备/清理 fixture 可运行；未获环境确认时只交静态检查并标注未执行。"],
+    "api-execute-allure-report": ["passed/failed/broken/skipped/unknown 分别报数，重试通过单独标记。", "每条失败附请求/响应、断言 diff、日志或 trace ID，能定位步骤。", "flaky 定义与判定依据写明，不混入通过数；报告数字与日志对账。"],
+    "api-failure-analysis": ["每条归因有请求/响应/日志/代码证据；分类使用唯一口径。", "每条给出修复建议与验证方法；修复后重跑结果已记录。", "无法归因的标待确认；产品缺陷转缺陷格式并附证据。"],
+    "api-graph-build": ["节点与接口清单对账；每条边有类型（数据依赖/调用）与字段或代码证据。", "Mermaid 图能渲染；关键链路可追溯到具体接口。", "推测关系标待确认；无敏感信息。"],
+    "api-test-plan": ["计划覆盖范围、优先级、数据、环境、排期、准入准出；缺项说明。", "优先级有依赖图谱/业务重要性依据；未确认项有负责人。", "准入准出指标可量化。"],
+    "appium-android-capture-generate": ["每个元素有定位器；无稳定定位的元素列出替代方案与风险。", "生成的脚本骨架语法检查通过；未在设备运行则标注未执行。", "用例/脚本编号唯一；真机与模拟器分开。"],
+    "appium-android-analyze-report": ["失败逐条有截图/页面源码/logcat 证据与归因。", "数字与执行记录对账；产品缺陷转缺陷格式。", "修复建议可验证。"],
+    "pywinauto-capture-generate": ["控件清单含类型/标题/AutomationId/层级；定位器优先 AutomationId。", "脚本骨架语法检查通过；未运行标注未执行。", "无稳定定位控件给出替代方案与风险。"],
+    "pywinauto-analyze-report": ["每条失败有窗口截图/控件树证据与归因。", "数字与执行记录对账；定位失效给出新定位建议。", "产品缺陷转缺陷格式。"],
+    "maestro-flow-author": ["YAML 可被 Maestro 解析；appId/launchApp/步骤/断言齐全。", "凭据用环境变量；文案定位风险已标注。", "本地冒烟运行结果已记录或明确未跑。"],
+    "hypium-hdc-scheme": ["设备连接/签名/API 版本检查有记录；失败有截图与 hilog。", "用例由 Hypium 组织、UiTest 定位断言；脚本可运行或标注未执行。", "真机与模拟器结果分开。"],
+    "miniprogram-automator-scheme": ["开发者工具服务端口、基础库版本、项目权限检查记录。", "脚本/用例覆盖主流程；真机与开发者工具结果分开。", "失败有截图与控制台日志。"],
+    "midscene-ui-test-report": ["汇总数与执行记录对账（通过/失败/跳过/耗时）。", "每条失败有截图、步骤、判定依据；疑似产品/脚本问题分类。", "无敏感信息。"],
+    "maestro-report": ["汇总数与执行记录对账（通过/失败/跳过/耗时）。", "每条失败有截图、步骤、判定依据；疑似产品/脚本问题分类。", "无敏感信息。"],
+    "clarify-perf-requirement": ["澄清表写明目标环境/批准人、场景占比、TPS 与并发/思考时间、数据量级、通过标准及错误率分母、监控、停止条件。", "待确认项逐条写清谁确认；未确认只阻塞正式压测，不阻塞澄清表。", "不声称已造数或已验证清理。"],
+    "generate-perf-plan": ["计划写明场景目的、阶梯/保持时间/停止条件、监控、风险回滚。", "数据方案含量级、分布、打标、清理与验证方法；实际验证由数据准备阶段提供。", "未确认项标负责人并作为执行门禁。"],
+    "perf-data-prep": ["数据总量与热点/长尾/状态分布符合计划；账号池覆盖最大并发。", "唯一键/关联约束校验通过；数据全量打标且小批量清理验证通过。", "部分失败可追踪；不造真实个人信息；未确认环境不造数。"],
+    "perf-env-readiness": ["逐项给出通过/不通过、证据与负责人；阻塞项未清不开压。", "覆盖目标环境/版本/配置/监控/数据/账号/Token 及压测机资源与网络。", "单线程冒烟通过并记录结果。"],
+    "perf-jmeter-script": ["jmx 可打开；默认 1 线程安全值，正式阶梯参数单独标注。", "非 GUI 单线程验证通过；至少 2 线程验证登录态/变量作用域有效。", "TPS 与并发控制方式写清；参数化数据/思考时间/监听器配置合理。"],
+    "perf-result-analysis": ["先给出压测有效性结论（环境/脚本/压测机/数据/时钟），再对照通过标准。", "TPS/响应分位/错误率/拐点有数据依据；无效样本已剔除。", "结论分已证实/待验证；无监控不推断瓶颈。"],
+    "perf-bottleneck-correlation": ["每条结论附指标/日志/代码证据与时间窗；时间线对齐说明时钟与粒度。", "每个假设对应可验证实验；无监控数据不指向具体组件。", "区分已证实/推测/待验证；不要求与瓶颈无关的数量加总。"],
+    "test-data-generation": ["生成数量、字段规则、枚举、关联、唯一性、状态分布校验通过。", "数据可打标定位；清理后抽样验证无残留；冲突与部分成功逐条报。", "不造真实个人信息；写共享/生产前已获确认并记录。"],
+    "bug-statistics-analysis": ["统计口径先声明；总数与各分类之和一致。", "根因未标注的单列；趋势仅在具备创建/关闭时间时计算，否则标不可计算。", "高频模块/重复问题有数据依据与改进建议。"],
+    "code-to-business-flowchart": ["Mermaid 图能渲染；主流程/分支/循环/异常出口都有代码位置依据。", "节点与代码位置对应表完整；推测分支标待确认。", "扫描范围写明，未读部分说明原因。"],
+    "code-change-regression-list": ["diff 影响面覆盖文件/接口/配置/表结构；高风险改动有依据。", "DDL/migration 单独列迁移、回填、回滚、兼容性回归项。", "必测/抽测用例有理由；漏公共组件波及风险说明。"],
+    "playwright-operation-manual": ["手册步骤均为实测流程，记录 URL/页面/控件与截图路径。", "截图/日志/storageState 已脱敏且不入库；未走通流程标待确认。", "标注网站版本与采集日期。"],
+    "scan-source-dev-risk": ["每条风险有文件位置、触发条件与影响；确定问题与风格建议分开。", "不做安全渗透结论；安全项提示走专门流程。", "风险清单按影响排序。"],
+    "obsidian-search": ["结果含笔记路径、行号或标题引用；截断处说明。", "只读检索，未擅自修改笔记。", "多篇冲突列出差异与日期。"],
+    "notion-search-read": ["检索结果含页面链接与引用段落；权限读不到的说明。", "未假装已检索未授权页面。", "摘要与原文区分。"],
+    "json-case-to-excel": ["Excel 文件真实生成并能打开；行数与 JSON 用例数对账。", "编号、步骤、预期一一对应；原编号保留。", "字段无丢失、无空行。"],
+    "playwright-cli-docs-to-json": ["JSON 文件真实生成并能被解析；步骤/动作/目标/预期字段齐全。", "每条用例编号唯一；定位线索至少含一种可执行定位。", "未实际探索页面时标注用例来自文档、待核对。"],
+    "playwright-codegen-to-script": ["脚本文件真实生成且语法检查通过；冒烟重跑结果已记录。", "断言已补充；真实账号/密码已清理或变量化。", "未重跑时明确说明。"],
+    "code-case-early-bug-check": ["每条疑似问题有代码位置、预期/实际逻辑与验证方法。", "按影响程度标注优先级并给依据；未验证的标疑似。", "不把静态排查结论当已确认 Bug。"],
+}
+
+def clean_text(text):
+    if not isinstance(text, str):
+        return text
+    for old, new in (
+        ("10-通用规范与模板/结构化需求文档模板.md", "本文件「输出模板」段"),
+        ("10-通用规范与模板/结构化接口文档模板.md", "本文件「输出模板」段"),
+        ("10-通用规范与模板/JSON用例模板.md", "本文件「输出模板」段"),
+        ("10-通用规范与模板/压测需求澄清表.md", "本文件「输出模板」段"),
+        ("10-通用规范与模板/缺陷提交模板.md", "本文件「输出模板」段"),
+        ("按结构化需求模板输出", "按本文件「输出模板」段输出"),
+        ("按结构化接口模板输出", "按本文件「输出模板」段输出"),
+        ("见 10-通用规范与模板。", "见本文件「输出模板」段。"),
+    ):
+        text = text.replace(old, new)
+    return text
+
+def failure_text(slug):
+    if slug.startswith("submit-bug"):
+        return "创建请求超时先按标题/关联 ID 查是否已创建，禁止重复提交；字段或权限缺失时停下说明缺什么。"
+    if any(k in slug for k in ("run", "execute", "runner", "manual", "browser-use", "maestro-run")):
+        return "执行环境不可用或前置缺失：停下说明缺什么，不假装执行；执行失败保留日志/截图/返回码，停在失败步骤，重试需有上限并记录。"
+    if slug.startswith("read-") or slug in ("har-to-api-doc", "code-to-api-doc", "scan-source-api-doc", "code-to-requirement-doc"):
+        return "链接打不开、文件缺失或格式不支持：停下说明并给出可用的导出/输入方式，不凭猜测补内容。"
+    if any(k in slug for k in ("generate", "json-case", "capture-generate", "codegen", "flow-author")):
+        return "生成工具不可用或模板缺失：明确标注未生成/仅交文本，不用文本冒充文件；校验失败先修复再交付。"
+    return "输入缺失、权限不足或工具不可用：停下说明缺什么和下一步，不用猜测补齐；无法完成的步骤标「未执行」。"
+
 def common_guardrails(slug):
     g = ["不编造未提供的信息；读不到、没确认的写“待确认”，并说明需要什么才能确认。"]
-    if any(k in slug for k in ("submit","perf","data","jmeter","run","execute","manual","doc-to-cases","browser-use","maestro-run")):
+    if any(k in slug for k in ("submit", "perf", "data", "jmeter", "run", "execute", "manual", "doc-to-cases", "browser-use", "maestro-run")):
         g.append("执行类动作先确认目标环境、范围与上限，再动手；不可逆操作（删除、下单、支付、提单）必须先经人确认。")
-    if any(k in slug for k in ("read-","har","swagger","yapi","feishu","figma","lanhu","axure","modao","obsidian","notion","code-to","scan","graph","analysis","review","statistics")):
+    if any(k in slug for k in ("read-", "har", "swagger", "yapi", "feishu", "figma", "lanhu", "axure", "modao", "obsidian", "notion", "code-to", "scan", "graph", "analysis", "review", "statistics")):
         g.append("结论保留来源引用（文档章节、代码位置、页面、样本），推测与事实分开标注。")
+    if any(k in slug for k in ("run", "execute", "capture", "report", "analyze", "manual", "browser-use", "midscene", "appium", "maestro", "pywinauto", "playwright", "hypium", "miniprogram")):
+        g.append("截图、页面源码、日志、请求响应在保存或分享前脱敏；手机号、订单号、账号标识、Token 不进产物。")
     g.append("账号、Token、密码只走环境变量或工具自身配置，绝不写进 Skill、脚本和仓库；产物含敏感信息先脱敏。")
     return g
 
 def acceptance(slug, outputs):
-    if any(k in slug for k in ("submit-bug",)):
+    if slug in ACCEPTANCE_OVERRIDES:
+        return ACCEPTANCE_OVERRIDES[slug]
+    if slug.startswith("submit-bug"):
         return ["提交前已查重复单，疑似重复的先给人确认再提。",
                 "回执单号/链接已记录，字段与预览确认版一致，无错填产品/模块/指派。",
                 "附件上传成功且能打开；失败的附件单独报，不假装已提交完整。"]
-    if any(k in slug for k in ("run","execute","runner")):
+    if any(k in slug for k in ("run", "execute", "runner")):
         return ["总数、通过、失败、重试后通过分别报数，四者能对上账；重试后通过单独标，不算稳定通过。",
                 "每条失败都有截图和当时页面/控件状态，能定位到具体步骤。",
                 "flaky（同用例时过时不过）单独列出，不混进通过数。"]
-    if any(k in slug for k in ("excel","xmind","postman","jmeter","pytest","json","capture-generate","codegen","flow-author")):
-        return ["产物文件已真实生成并验证能打开/能导入/能跑（不是只交文本冒充文件）。",
-                "编号唯一、字段无空缺；示例数据是具体值，不是“某某”占位。",
-                "冒烟子集实际跑过并报结果；没跑的明确说没跑。"]
-    if slug.startswith("read-") or slug in ("har-to-api-doc","code-to-api-doc","scan-source-api-doc","code-to-requirement-doc"):
-        return ["条数对账：页面/画板/接口数量与来源一致，漏的逐条说明原因。",
-                "推测项与事实分开标注，待确认项单独列出并写清需要谁确认什么。",
-                "产物无敏感信息（Token、Cookie、真实个人信息），有则脱敏后重出。"]
-    if any(k in slug for k in ("analysis","review","statistics","graph","flowchart","regression-list","early-bug","dev-risk","bottleneck","result-analysis","analyze-report","report")):
+    if any(k in slug for k in ("analysis", "review", "statistics", "graph", "flowchart", "regression-list", "early-bug", "dev-risk", "bottleneck", "result-analysis", "analyze-report", "report")):
         return ["结论逐条有证据（数据、日志、代码位置或截图），无证据的标推测。",
                 "问题按严重程度分级并给出判定依据，不只列现象。",
                 "数字能对账：总数与分类数之和一致，口径与输入一致。"]
-    if any(k in slug for k in ("perf","data-prep","data-generation","env-readiness","clarify")):
-        return ["目标环境、量级上限、停止条件都已确认并写进产物，未确认不开跑。",
-                "造出的数据有打标，清理方法写明且验证过能清干净。",
-                "通过标准量化（分位、错误率口径），不写“性能良好”这类空话。"]
     return [f"输出逐项对得上：{outputs}，缺项逐条说明原因。",
             "待确认项单独列出，并写清需要谁确认什么。",
             "产物无敏感信息混入；有则脱敏后重出。"]
 
 def skill_md(slug, cn, status, desc, inputs, outputs, steps, guard, example):
+    desc, inputs, outputs = clean_text(desc), clean_text(inputs), clean_text(outputs)
+    steps = [clean_text(s) for s in steps]
+    guard, example = clean_text(guard), clean_text(example)
     lines = [
         "---",
         f"name: {slug}",
@@ -533,9 +855,14 @@ def skill_md(slug, cn, status, desc, inputs, outputs, steps, guard, example):
         "",
     ]
     lines += [f"{i}. {s}" for i, s in enumerate(steps, 1)]
+    if slug in TEMPLATE_MAP:
+        template_path = ROOT / "10-通用规范与模板" / TEMPLATE_MAP[slug]
+        template_text = template_path.read_text(encoding="utf-8").rstrip()
+        lines += ["", "## 输出模板", "", "````markdown", template_text, "````"]
     lines += ["", "## 护栏", "", f"- {guard}"]
     lines += [f"- {g}" for g in common_guardrails(slug)]
     lines += ["", "## 验收自查", ""] + [f"- {a}" for a in acceptance(slug, outputs)]
+    lines += ["", "## 失败与降级", "", f"- {failure_text(slug)}"]
     lines += ["", "## 示例说法", "", f"> {example}", ""]
     return "\n".join(lines)
 

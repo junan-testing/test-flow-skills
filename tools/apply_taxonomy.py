@@ -13,7 +13,7 @@ TAXONOMY = {
    "文档与代码读取": ["read-feishu-requirement","read-office-requirement","code-to-requirement-doc"],
    "需求分析与评审": ["requirement-analysis","requirement-review-test-view"]}),
  "02-用例生成与评审": ("需求与用例", {
-   "测试点与用例生成": ["generate-test-points","generate-xmind-cases","generate-excel-cases","generate-api-cases","playwright-doc-to-cases"],
+   "测试点与用例生成": ["generate-test-points","generate-xmind-cases","generate-excel-cases","playwright-doc-to-cases"],
    "用例评审": ["test-case-review"]}),
  "03-接口测试": ("接口测试", {
    "读取与生成接口文档": ["read-swagger-api-doc","read-yapi-api-doc","code-to-api-doc","har-to-api-doc"],
@@ -54,8 +54,9 @@ def parse(path):
     return text, title, desc
 
 def main():
+    expected = sum(len(slugs) for _big, subs in TAXONOMY.values() for slugs in subs.values())
     catalog = ["# Skill 目录（CATALOG）", "",
-        "80 个 Skill，按大分类 → 小分类排列。每个 Skill 一个文件夹，内含 `SKILL.md`。",
+        f"{expected} 个 Skill，按大分类 → 小分类排列。每个 Skill 一个文件夹，内含 `SKILL.md`。",
         "安装方法见 [README](README.md#快速开始)。", ""]
     total = 0
     for folder, (big, subs) in TAXONOMY.items():
@@ -74,7 +75,7 @@ def main():
                 text = re.sub(r"- 分类：.+\n", "", text)
                 text = text.replace("- 输入：", f"- 分类：{big} / {sub}\n- 输入：", 1)
                 path.write_text(text, encoding="utf-8")
-                short = desc.rstrip("时使用")
+                short = desc[:-2] if desc.endswith("时使用") else desc
                 index.append(f"| [{slug}]({slug}/SKILL.md)（{title}） | {short} |")
                 catalog.append(f"| [{slug}]({folder}/{slug}/SKILL.md) | {title}：{short} | `{folder}/{slug}/` |")
                 total += 1
@@ -83,7 +84,7 @@ def main():
         (cat_dir / "README.md").write_text("\n".join(index), encoding="utf-8")
     (ROOT / "CATALOG.md").write_text("\n".join(catalog), encoding="utf-8")
     print(f"taxonomy applied: {total} skills")
-    assert total == 80, total
+    assert total == expected, (total, expected)
 
 if __name__ == "__main__":
     main()
