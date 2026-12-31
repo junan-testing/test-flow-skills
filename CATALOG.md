@@ -95,7 +95,7 @@
 | [playwright-cli-midscene-scheme](05-UI自动化-Web/playwright-cli-midscene-scheme/SKILL.md) | Playwright CLI + Midscene 方案：Web UI 自动化选 Playwright CLI 操作 + Midscene 视觉判断组合时 | `05-UI自动化-Web/playwright-cli-midscene-scheme/` |
 | [playwright-cli-skills-scheme](05-UI自动化-Web/playwright-cli-skills-scheme/SKILL.md) | Playwright CLI + Skills 流水线方案：Web UI 自动化选 Playwright CLI 配合子 Skill 流水线时 | `05-UI自动化-Web/playwright-cli-skills-scheme/` |
 | [browser-use-skills-scheme](05-UI自动化-Web/browser-use-skills-scheme/SKILL.md) | Browser-use + Skills 方案：Web 探索/冒烟选 Browser-use 智能体 + Skills 方案时 | `05-UI自动化-Web/browser-use-skills-scheme/` |
-| [midscene-js-skill-scheme-web](05-UI自动化-Web/midscene-js-skill-scheme-web/SKILL.md) | Midscene.js 方案（Web 端）：Web UI 自动化选 Midscene.js 视觉方案时 | `05-UI自动化-Web/midscene-js-skill-scheme-web/` |
+| [midscene-js-skill-scheme-web](05-UI自动化-Web/midscene-js-skill-scheme-web/SKILL.md) | Midscene.js 方案（Web 端）：Web UI 自动化选 Midscene.js 视觉方案时使用；桌面端用 midscene-js-skill-scheme-desktop，平台未指定先确认 | `05-UI自动化-Web/midscene-js-skill-scheme-web/` |
 
 ### Playwright CLI 子 Skill
 
@@ -116,8 +116,8 @@
 
 | Skill | 干什么 | 路径 |
 |---|---|---|
-| [midscene-req-to-cases](05-UI自动化-Web/midscene-req-to-cases/SKILL.md) | Midscene 需求转用例（Web）：Web 端用 Midscene 方案时，需要从需求生成可执行用例时 | `05-UI自动化-Web/midscene-req-to-cases/` |
-| [midscene-run-web-cases](05-UI自动化-Web/midscene-run-web-cases/SKILL.md) | Midscene 执行 Web 用例：已有 Midscene 用例，需要执行并收集结果时 | `05-UI自动化-Web/midscene-run-web-cases/` |
+| [midscene-req-to-cases](05-UI自动化-Web/midscene-req-to-cases/SKILL.md) | Midscene 需求转用例（Web）：Web 端用 Midscene 方案，需要从需求生成可执行用例时使用；桌面端用 midscene-desktop-req-to-cases，平台未指定先确认 | `05-UI自动化-Web/midscene-req-to-cases/` |
+| [midscene-run-web-cases](05-UI自动化-Web/midscene-run-web-cases/SKILL.md) | Midscene 执行 Web 用例：Web 端已有 Midscene 用例，需要执行并收集结果时使用；桌面端用 midscene-run-desktop-cases，平台未指定先确认 | `05-UI自动化-Web/midscene-run-web-cases/` |
 | [midscene-ui-test-report](05-UI自动化-Web/midscene-ui-test-report/SKILL.md) | Midscene Web 测试报告：Midscene 执行完，需要生成可读报告时 | `05-UI自动化-Web/midscene-ui-test-report/` |
 
 ## UI 自动化 · 06-UI自动化-移动端
@@ -126,7 +126,7 @@
 
 | Skill | 干什么 | 路径 |
 |---|---|---|
-| [appium-ios-scheme](06-UI自动化-移动端/appium-ios-scheme/SKILL.md) | Appium 方案（iOS 端）：iOS App UI 自动化选 Appium 方案时 | `06-UI自动化-移动端/appium-ios-scheme/` |
+| [appium-ios-scheme](06-UI自动化-移动端/appium-ios-scheme/SKILL.md) | Appium 方案（iOS 端）：iOS App UI 自动化选 Appium 方案时使用；Android 用 appium-android-scheme，平台未指定先确认 | `06-UI自动化-移动端/appium-ios-scheme/` |
 | [maestro-ios-scheme](06-UI自动化-移动端/maestro-ios-scheme/SKILL.md) | Maestro 方案（iOS 端）：iOS 冒烟/回归选 Maestro 方案时使用（子 Skill：maestro-flow-author 编写、maestro-run 执行、maestro-report 报告） | `06-UI自动化-移动端/maestro-ios-scheme/` |
 
 ### Maestro 子 Skill
@@ -141,7 +141,7 @@
 
 | Skill | 干什么 | 路径 |
 |---|---|---|
-| [appium-android-scheme](06-UI自动化-移动端/appium-android-scheme/SKILL.md) | Appium 方案（Android 端）：Android App UI 自动化选 Appium 方案时 | `06-UI自动化-移动端/appium-android-scheme/` |
+| [appium-android-scheme](06-UI自动化-移动端/appium-android-scheme/SKILL.md) | Appium 方案（Android 端）：Android App UI 自动化选 Appium 方案时使用；iOS 用 appium-ios-scheme，平台未指定先确认 | `06-UI自动化-移动端/appium-android-scheme/` |
 | [appium-android-capture-generate](06-UI自动化-移动端/appium-android-capture-generate/SKILL.md) | Appium Android 抓取生成：需要抓取 Android 页面结构并生成 Appium 用例时 | `06-UI自动化-移动端/appium-android-capture-generate/` |
 | [appium-android-run-pytest](06-UI自动化-移动端/appium-android-run-pytest/SKILL.md) | Appium Android 执行（pytest）：已有 Android Appium 脚本，需要用 pytest 执行时 | `06-UI自动化-移动端/appium-android-run-pytest/` |
 | [appium-android-analyze-report](06-UI自动化-移动端/appium-android-analyze-report/SKILL.md) | Appium Android 结果分析：Android 自动化执行完，需要分析结果并生成报告时 | `06-UI自动化-移动端/appium-android-analyze-report/` |
@@ -167,9 +167,9 @@
 
 | Skill | 干什么 | 路径 |
 |---|---|---|
-| [midscene-js-skill-scheme-desktop](06b-UI自动化-其他端/midscene-js-skill-scheme-desktop/SKILL.md) | Midscene.js 方案（桌面端）：桌面端 UI 自动化选 Midscene.js 视觉方案时 | `06b-UI自动化-其他端/midscene-js-skill-scheme-desktop/` |
-| [midscene-desktop-req-to-cases](06b-UI自动化-其他端/midscene-desktop-req-to-cases/SKILL.md) | midscene-desktop-req-to-cases：桌面端用 Midscene 方案时，需要从需求生成可执行用例时 | `06b-UI自动化-其他端/midscene-desktop-req-to-cases/` |
-| [midscene-run-desktop-cases](06b-UI自动化-其他端/midscene-run-desktop-cases/SKILL.md) | midscene-run-desktop-cases：已有 Midscene 桌面用例，需要执行并出报告时 | `06b-UI自动化-其他端/midscene-run-desktop-cases/` |
+| [midscene-js-skill-scheme-desktop](06b-UI自动化-其他端/midscene-js-skill-scheme-desktop/SKILL.md) | Midscene.js 方案（桌面端）：桌面端 UI 自动化选 Midscene.js 视觉方案时使用；Web 端用 midscene-js-skill-scheme-web，平台未指定先确认 | `06b-UI自动化-其他端/midscene-js-skill-scheme-desktop/` |
+| [midscene-desktop-req-to-cases](06b-UI自动化-其他端/midscene-desktop-req-to-cases/SKILL.md) | midscene-desktop-req-to-cases：桌面端用 Midscene 方案，需要从需求生成可执行用例时使用；Web 端用 midscene-req-to-cases，平台未指定先确认 | `06b-UI自动化-其他端/midscene-desktop-req-to-cases/` |
+| [midscene-run-desktop-cases](06b-UI自动化-其他端/midscene-run-desktop-cases/SKILL.md) | midscene-run-desktop-cases：桌面端已有 Midscene 用例，需要执行并出报告时使用；Web 端用 midscene-run-web-cases，平台未指定先确认 | `06b-UI自动化-其他端/midscene-run-desktop-cases/` |
 
 ### 鸿蒙
 

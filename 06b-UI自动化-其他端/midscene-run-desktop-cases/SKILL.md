@@ -1,6 +1,6 @@
 ---
 name: midscene-run-desktop-cases
-description: 已有 Midscene 桌面用例，需要执行并出报告时使用
+description: 桌面端已有 Midscene 用例，需要执行并出报告时使用；Web 端用 midscene-run-web-cases，平台未指定先确认
 metadata:
   category: UI 自动化
   subcategory: 桌面视觉（Midscene）
@@ -21,7 +21,7 @@ metadata:
 
 ## 护栏
 
-- 视觉判定可能误判；桌面独占屏幕，跑批期间不并行操作。
+- 视觉判定可能误判；桌面独占屏幕，跑批期间不并行操作。平台未指定时先确认 Web/桌面，不按默认平台猜。
 - 不编造未提供的信息；读不到、没确认的写“待确认”，并说明需要什么才能确认。
 - 执行类动作先确认目标环境、范围与上限，再动手；不可逆操作（删除、下单、支付、提单）必须先经人确认。
 - 截图、页面源码、日志、请求响应在保存或分享前脱敏；手机号、订单号、账号标识、Token 不进产物。
