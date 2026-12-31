@@ -682,6 +682,100 @@ _fix("miniprogram-automator-scheme", steps=[
     "真机能力边界先说明，wx API 需 mock 的单独列；失败保存截图与控制台日志",
 ])
 
+# cross-skill handoff: IDs and unconfirmed assumptions must survive every step
+_fix("requirement-analysis",
+     outputs="需求分析表（FA/AR 编号、异常、依赖、风险、假设/待确认 Q 编号）",
+     steps=[
+         "按功能模块拆功能点，每个功能点写清触发、输入、输出",
+         "逐条抽业务规则：校验、计算、状态、权限、时效",
+         "补异常路径：为空、超限、重复、并发、第三方失败",
+         "列依赖与风险：上下游系统、数据准备、灰度/开关",
+         "为功能点/规则/假设分配编号（FA/AR/Q），保留上游 REQ/BR/Q 编号与状态",
+         "输出假设与待确认清单，按阻塞程度排序，写明需谁确认",
+     ],
+     guard_add="编号与 Q/假设状态必须随产物传给下游；未确认项不得改写为确定结论。")
+_fix("generate-test-points",
+     outputs="测试点清单（TP 编号、模块、测试点、预期、类型、优先级、关联需求编号、假设/待确认编号、依据）",
+     steps=[
+         "按功能点拆正常、异常、边界、权限、数据等适用维度；某维度不适用写“不适用：原因”，不硬凑",
+         "业务规则逐条变测试点，计算类写清预期口径",
+         "状态流转画状态表，非法流转单独成点",
+         "编号用 TP-<模块>-<序号>；关联需求填 REQ/BR 编号；待确认/假设沿用上游 Q 编号",
+         "标注优先级（P0 核心流程/资金/数据安全，P1 重要分支，P2 边缘）与需求依据",
+         "删重复点并说明合并原因；功能点多时按模块分批拆",
+     ])
+_fix("generate-excel-cases",
+     outputs="Excel 用例表（用例编号、模块、标题、前置条件、步骤编号、步骤、预期、关联测试点、关联需求编号、假设/待确认编号、优先级）",
+     steps=[
+         "确认模板字段，没有模板时用本文件「输出模板」段默认列并说明",
+         "每个测试点展开为用例：每个步骤一行，同一用例编号可多行；每行写步骤与对应预期",
+         "数据类用例写清具体测试数据，不写“输入合法值”",
+         "用例编号统一为 TC-模块-序号；关联测试点保留 TP 编号；关联需求/假设保留上游编号",
+         "真生成 .xlsx 并打开校验行数/字段；无工具时只交可粘贴表格文本并明确标注未生成文件",
+         "自查空字段、步骤与预期对不上、重复用例",
+     ])
+_fix("test-case-review", steps=[
+    "对照测试点查覆盖：每个测试点至少一条用例",
+    "查关联字段：用例是否保留关联测试点、关联需求、假设/待确认编号",
+    "查可执行性：前置、数据、步骤、预期是否具体",
+    "查重复与冗余：合并同义用例并说明",
+    "查优先级分布是否合理，核心流程是否靠前",
+    "输出问题清单与修改建议，不直接改原用例除非用户要求",
+])
+_fix("har-to-api-doc", steps=[
+    "先脱敏：Token/Cookie 整体替换为 <REDACTED>；手机号保留前3后4，证件号保留前4后4，其余替换为 *；再分析",
+    "按域名与路径过滤；path 规范化：去域名/查询串，去末尾斜杠、合并重复斜杠，纯数字/UUID 段替换为 {id} 并记录规则",
+    "按 method+规范化 path+查询参数名 合并同接口多次请求；GraphQL 按 operationName 分组；WebSocket 单独说明",
+    "从样本归纳参数：类型、枚举取值；必填只能标推测；未确认项登记 Q-API 编号并保留状态",
+    "响应结构合并多样本，标注只出现过一次的字段",
+    "按本文件「输出模板」段输出，推测项标注“抓包推测”，关联 API/Q-API 编号",
+])
+_fix("generate-api-cases-from-doc",
+     outputs="API 用例表（场景、接口编号、请求、断言、数据依赖、清理、待确认编号）",
+     steps=[
+         "每个接口先覆盖：正常、必填缺失、类型错误、边界、权限",
+         "业务规则单独成例：状态流转、金额计算、幂等、重复提交",
+         "断言写到字段级：状态码、业务码、关键字段、落库/状态变化",
+         "保留接口编号 API-... 与假设/待确认编号 Q-API-...；未确认字段不写成确定断言",
+         "标注数据依赖与清理方式，能独立执行的不要串行依赖",
+     ])
+_fix("api-case-to-pytest", steps=[
+    "用例与脚本一一对应，编号写进 docstring；保留接口/待确认编号",
+    "请求层封装一次，断言逐条对应预期",
+    "数据准备与清理用 fixture，失败不污染后续用例",
+    "对 Q-API 待确认字段用 pytest.xfail(reason=...) 或 xfail(strict=True) 并写明原因，确保 XPASS 不算通过",
+    "输出运行命令与报告方式，先跑通冒烟子集",
+    "贴合项目现有框架与规范，不另起平行框架；冒烟子集真跑并报结果",
+], outputs="pytest 脚本 + 数据文件 + 运行说明 + 未确认/xfail 清单")
+_fix("obsidian-search", steps=[
+    "先按关键词与标签检索，再读命中笔记原文",
+    "回答标注引用笔记，不把推测当笔记内容",
+    "多篇冲突时列出差异与各自日期",
+    "用 ripgrep 类工具检索，排除 .obsidian 与附件目录；默认最多 20 条，每条片段不超过 120 字；超限截断并说明",
+])
+_fix("bug-statistics-analysis", steps=[
+    "先校验输入：日期/时间可解析、状态在枚举内、ID 去重；非法行单列不参与统计",
+    "按模块、严重程度、状态、发现阶段分布统计",
+    "根因分类：需求、代码、数据、环境、脚本；根因没标注的不猜，单列未标注数",
+    "趋势仅在具备创建时间、关闭时间及状态流转记录时计算；只有当前快照时标注不可计算；粒度按时间范围选日/周/月并写明，默认周",
+    "新增/关闭/积压三条线；积压=统计截止时仍未关闭/未解决的单；不只给总数",
+    "严重程度保留原值；需要重分级时按阻塞/严重/一般/轻微并写依据",
+    "数字与源数据对账，口径写清",
+])
+_fix("generate-perf-plan", steps=[
+    "场景分：基准、负载、压力、稳定性，写清各自目的",
+    "阶梯加压设计：步长、保持时间、停止条件；澄清表未给定时先标待确认，可给建议值但未经确认不执行",
+    "监控清单：应用、DB、缓存、中间件、网络，并包括压测机资源",
+    "风险与回滚：限流、熔断、数据清理、环境隔离",
+])
+_fix("generate-postman-collection", steps=[
+    "按模块建文件夹，请求命名与用例编号对应",
+    "变量化域名与 Token，预请求脚本只做必要的签名/取数",
+    "Tests 断言写到业务字段，不只断状态码",
+    "附导入与运行说明（Runner 顺序、数据文件）",
+    "Collection 用 v2.1 schema，附 environment 文件（变量占位不写真实值），生成后导入 Postman/Newman 验证能跑",
+    "Newman/Postman 不可用时至少做 JSON 解析与 schema/字段校验，并明确标注未实际导入运行；不得声称已验证可运行",
+])
 
 # scheme selection boundaries
 for _slug, _sel in [
@@ -709,6 +803,9 @@ TEMPLATE_MAP = {
     "read-feishu-requirement": "结构化需求文档模板.md",
     "read-office-requirement": "结构化需求文档模板.md",
     "code-to-requirement-doc": "结构化需求文档模板.md",
+    "requirement-analysis": "需求分析表模板.md",
+    "generate-test-points": "测试点模板.md",
+    "generate-excel-cases": "Excel用例模板.md",
     "read-swagger-api-doc": "结构化接口文档模板.md",
     "read-yapi-api-doc": "结构化接口文档模板.md",
     "code-to-api-doc": "结构化接口文档模板.md",
@@ -716,6 +813,8 @@ TEMPLATE_MAP = {
     "playwright-cli-docs-to-json": "JSON用例模板.md",
     "playwright-cli-skills-scheme": "JSON用例模板.md",
     "clarify-perf-requirement": "压测需求澄清表.md",
+    "generate-perf-plan": "性能测试计划模板.md",
+    "generate-postman-collection": "Postman模板.md",
     "submit-bug-jira": "缺陷提交模板.md",
     "submit-bug-tapd": "缺陷提交模板.md",
     "submit-bug-zentao": "缺陷提交模板.md",
@@ -731,9 +830,9 @@ ACCEPTANCE_OVERRIDES = {
     "code-to-requirement-doc": ["模块数、入口路由/接口数、数据表数与代码扫描清单对账，漏项说明。", "每条规则有代码文件/位置证据；代码反推与事实分开。", "文档头含仓库路径、commit、扫描时间；开关/死代码标未上线。"],
     "requirement-analysis": ["功能点数=各模块之和、规则数=各业务域之和，口径写清。", "每条规则/异常有需求章节依据；待确认项按阻塞程度排序并写清谁确认。", "风险按高/中/低标注依据，不把推测写成需求结论。"],
     "requirement-review-test-view": ["每条问题引用需求章节/原文，并给出阻塞/重要/一般判定理由。", "问题数=各等级之和；建议改法可执行。", "待确认问题与评审意见分开列出。"],
-    "generate-test-points": ["需求编号覆盖表：每个需求至少一条测试点；未覆盖逐条说明。", "测试点维度按适用性标注，不适用写原因，不硬凑。", "编号/优先级/依据齐全，重复点合并有说明。"],
+    "generate-test-points": ["需求编号覆盖表：每个需求至少一条测试点；未覆盖逐条说明。", "测试点维度按适用性标注，不适用写原因，不硬凑。", "TP 编号/优先级/依据齐全；关联需求与假设编号保留，重复点合并有说明。"],
     "generate-xmind-cases": ["Markdown 大纲文件真实落盘，层级不超过四级。", "叶子节点都有预期；优先级 [P0]/[P1] 前缀全覆盖。", "说明 XMind 导入方法；不声称生成 .xmind 文件。"],
-    "generate-excel-cases": ["xlsx 真实生成并能被 openpyxl/表格工具打开；若只交文本必须明确标注未生成文件。", "行数、列头、编号唯一性校验通过；步骤与预期一一对应。", "示例数据为具体值；无空字段、无重复用例。"],
+    "generate-excel-cases": ["xlsx 真实生成并能被 openpyxl/表格工具打开；若只交文本必须明确标注未生成文件。", "行数、列头、编号唯一性校验通过；每个步骤行都有对应预期。", "关联测试点/关联需求/假设编号保留；示例数据为具体值，无空字段、无重复用例。"],
     "generate-api-cases-from-doc": ["每个接口的正常/必填缺失/类型错误/边界/权限场景有对应用例；覆盖缺口逐条列出。", "断言到字段级；文档未写的字段标待确认，不编造。", "用例表含数据依赖与清理方式；编号唯一。"],
     "test-case-review": ["每条问题引用具体用例编号/测试点编号及缺失的需求依据。", "覆盖结论给出已覆盖/缺用例/不适用计数并与测试点总数对账。", "评审只给问题和建议；未直接改原用例（除非用户要求）。"],
     "playwright-doc-to-cases": ["UI 用例表字段齐全；页面/元素与实测页面一致。", "页面与需求不一致处列为待确认/疑似缺陷。", "未实际探索时明确说明，不假装。"],
@@ -743,7 +842,7 @@ ACCEPTANCE_OVERRIDES = {
     "har-to-api-doc": ["去重请求数（method+path+参数名）与 HAR 样本对账；过滤范围说明。", "参数类型/枚举来自多样本；必填仅标推测；单次字段单独标注。", "请求/响应示例已脱敏；无 Token/Cookie/个人信息。"],
     "scan-source-api-doc": ["文件扫描率、路由识别率分别按模块报，分子分母写清。", "与旧文档 diff 前明确基线；无基线时只做首次扫描并标注未执行 diff。", "静态扫描结果经抽查；接口清单与识别数对账。"],
     "generate-jmeter-script": ["生成 .jmx 文件可被 JMeter 打开；XML 结构校验通过。", "非 GUI 单线程冒烟实际跑过并报结果；未跑明确说明。", "变量/断言/提取器齐全；示例数据为占位值，不含真实凭据。"],
-    "generate-postman-collection": ["Collection 为 v2.1 schema，environment 文件存在且变量为占位值。", "导入 Postman/Newman 校验通过；写请求/不可逆请求已列出并经确认。", "请求命名与用例编号对应；断言到业务字段。"],
+    "generate-postman-collection": ["Collection 为 v2.1 schema，environment 文件存在且变量为占位值。", "导入 Postman/Newman 校验通过；若无 Newman，至少 JSON 解析与 schema 校验并标注未实际导入运行。", "写请求/不可逆请求已列出并经确认；请求命名与用例编号对应，断言到业务字段。"],
     "api-case-to-pytest": ["pytest --collect-only 通过；冒烟子集真跑并报结果（未跑明确说明）。", "用例与脚本编号一一对应；断言逐条对应预期。", "数据准备/清理 fixture 可运行；未获环境确认时只交静态检查并标注未执行。"],
     "api-execute-allure-report": ["passed/failed/broken/skipped/unknown 分别报数，重试通过单独标记。", "每条失败附请求/响应、断言 diff、日志或 trace ID，能定位步骤。", "flaky 定义与判定依据写明，不混入通过数；报告数字与日志对账。"],
     "api-failure-analysis": ["每条归因有请求/响应/日志/代码证据；分类使用唯一口径。", "每条给出修复建议与验证方法；修复后重跑结果已记录。", "无法归因的标待确认；产品缺陷转缺陷格式并附证据。"],
@@ -802,6 +901,8 @@ def failure_text(slug):
         return "执行环境不可用或前置缺失：停下说明缺什么，不假装执行；执行失败保留日志/截图/返回码，停在失败步骤，重试需有上限并记录。"
     if slug.startswith("read-") or slug in ("har-to-api-doc", "code-to-api-doc", "scan-source-api-doc", "code-to-requirement-doc"):
         return "链接打不开、文件缺失或格式不支持：停下说明并给出可用的导出/输入方式，不凭猜测补内容。"
+    if slug in ("generate-test-points", "generate-api-cases-from-doc", "generate-perf-plan"):
+        return "上游需求/接口/澄清表缺失或编号对不上：先列缺口并标待确认，不自行补口径；不能生成的项标「未生成」。"
     if any(k in slug for k in ("generate", "json-case", "capture-generate", "codegen", "flow-author")):
         return "生成工具不可用或模板缺失：明确标注未生成/仅交文本，不用文本冒充文件；校验失败先修复再交付。"
     return "输入缺失、权限不足或工具不可用：停下说明缺什么和下一步，不用猜测补齐；无法完成的步骤标「未执行」。"
